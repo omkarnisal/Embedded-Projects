@@ -1,0 +1,14 @@
+# embedded-projects
+
+Small embedded / automotive / EV builds, one a day, built in public.
+Automotive electronics and embedded systems engineer — STM32/ESP32, FreeRTOS,
+CAN, BLDC/FOC, sensors, hardware bring-up, Industry 4.0/IoT.
+
+Mostly simulations and small tools in Python/C that model the real thing:
+signal layouts, motor commutation, battery estimation, shop-floor sims.
+
+## Builds
+
+| Day | Project | What it does |
+|---|---|---|
+| 1 | [can-decoder-sim](day01-can-decoder-sim/) | Decodes raw CAN frames (engine/battery/TPMS) into rpm, speed, temp, SOC… with a fake bus feeding it |
