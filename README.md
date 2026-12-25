@@ -12,3 +12,4 @@ signal layouts, motor commutation, battery estimation, shop-floor sims.
 | Day | Project | What it does |
 |---|---|---|
 | 1 | [can-decoder-sim](day01-can-decoder-sim/) | Decodes raw CAN frames (engine/battery/TPMS) into rpm, speed, temp, SOC… with a fake bus feeding it |
+| 2 | [electronics-lab](day02-electronics-lab/) | Interactive electronics lab game: breadboard, components, 13 microcontrollers, Arduino-style code, live circuit sim |
