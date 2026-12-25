@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>CAN Decoder Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#dfe5ea; --panel:#f4f7f9; --panel2:#e8edf1; --ink:#14202a; --muted:#5a6b78;
+    --line:#c3ced7; --amber:#b96a00; --cyan:#00748c; --violet:#6d4fc2; --red:#c22e2e;
+    --green:#1c7c43; --chip:#e2e9ee; --track:#cbd6de;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0f14; --panel:#111922; --panel2:#0d141c; --ink:#e6eef4; --muted:#8ba0b1;
+      --line:#233140; --amber:#ffb02e; --cyan:#38d6f5; --violet:#b79cff; --red:#ff5d5d;
+      --green:#3ddc84; --chip:#1a2634; --track:#22303f;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+  header{padding:6px 2px 18px}
+  .day{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;color:var(--amber);font-weight:700}
+  h1{font-size:clamp(30px,6vw,52px);font-weight:900;line-height:1.02;margin:8px 0 10px;letter-spacing:-.01em}
+  h1 .hex{color:var(--muted);font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.55em;vertical-align:.35em}
+  .sub{color:var(--muted);font-size:16px;line-height:1.55;max-width:640px;margin:0}
+  .sub code{font-family:"IBM Plex Mono",monospace;color:var(--ink);background:var(--chip);padding:1px 6px;border-radius:5px;font-size:.92em}
+
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 14px}
+  button{
+    font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:700;cursor:pointer;
+    min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink);
+  }
+  button.primary{background:var(--amber);border-color:var(--amber);color:#14100a}
+  @media (prefers-color-scheme: light){ button.primary{color:#fff} }
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:0;border-radius:0;background:var(--panel);color:var(--muted)}
+  .seg button[aria-pressed="true"]{background:var(--chip);color:var(--ink)}
+  .throttle-ctl{display:none;align-items:center;gap:12px;flex:1 1 240px;min-width:220px}
+  .throttle-ctl.on{display:flex}
+  .throttle-ctl label{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+  input[type=range]{flex:1;accent-color:var(--amber);height:44px;margin:0}
+  .bus-state{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);margin-left:auto}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
+  .dot.off{background:var(--red)}
+
+  .alert{
+    display:flex;gap:12px;align-items:center;border:1px solid var(--red);border-radius:12px;
+    padding:12px 16px;margin-bottom:14px;background:var(--panel);
+    font-size:15px;
+  }
+  .alert b{color:var(--red)}
+  .alert .mono{font-size:13px;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .panel h2{
+    margin:0 0 4px;font-size:13px;letter-spacing:.16em;font-family:"IBM Plex Mono",monospace;font-weight:700;
+  }
+  .panel .fid{color:var(--muted);font-weight:400;letter-spacing:0}
+  .engine h2{color:var(--amber)} .battery h2{color:var(--cyan)} .tpms h2{color:var(--violet)}
+
+  .cluster{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+  @media (max-width:480px){.cluster{grid-template-columns:1fr}}
+  .gauge{width:100%;max-width:340px;margin:0 auto;display:block}
+  .gauge .arc-bg{stroke:var(--track)}
+  .gauge .arc-val{stroke:var(--amber);transition:stroke-dasharray .12s linear}
+  .gauge .needle{stroke:var(--ink);transition:transform .12s linear;transform-origin:110px 104px}
+  .gauge text{fill:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:10px}
+  .gauge .rpm-num{fill:var(--ink);font-size:30px;font-weight:700;font-family:"Archivo",sans-serif}
+  .gauge .rpm-unit{fill:var(--muted);font-size:10px;letter-spacing:.18em}
+
+  .speedo{text-align:center;padding:0 8px}
+  .speed-num{font-size:76px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  .speed-unit{color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.2em;margin-top:2px}
+  .gear{margin-top:14px;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+  .gear b{display:inline-block;font-size:26px;color:var(--amber);border:1px solid var(--line);border-radius:8px;padding:2px 14px;margin-left:8px;vertical-align:middle;background:var(--panel2)}
+
+  .bars{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  @media (max-width:480px){.bars{grid-template-columns:1fr}}
+  .bar-row label{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:6px}
+  .bar-row label output{color:var(--ink);font-weight:700;font-size:13px}
+  .track{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+  .fill{height:100%;border-radius:5px;transition:width .15s linear}
+  .fill.coolant{background:var(--cyan)} .fill.throttle{background:var(--amber)} .fill.soc{background:var(--green)}
+
+  .side{display:grid;gap:14px;align-content:start}
+  .big-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat .v{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+  .stat .v small{font-size:14px;color:var(--muted);font-weight:500}
+  .stat .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;color:var(--muted);margin-top:2px}
+  .stat .note{font-size:12px;color:var(--cyan);margin-top:4px;font-family:"IBM Plex Mono",monospace}
+
+  .car-wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-top:10px}
+  .tyre{text-align:center;padding:8px 2px}
+  .tyre .p{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+  .tyre .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;color:var(--muted)}
+  .tyre.low .p{color:var(--red)}
+  .tyre.low .k{color:var(--red);font-weight:700}
+  .car{width:74px;height:auto}
+  .car .body{fill:none;stroke:var(--muted);stroke-width:2}
+  .car .glass{fill:var(--chip);stroke:var(--line)}
+  .car .wheel{fill:var(--ink)}
+  .car .wheel.low{fill:var(--red)}
+
+  section.block{margin-top:14px}
+  .block h2{font-size:13px;letter-spacing:.16em;font-family:"IBM Plex Mono",monospace;margin:0 0 4px}
+  .block .hint{color:var(--muted);font-size:14px;margin:0 0 14px;line-height:1.5}
+
+  .log{font-family:"IBM Plex Mono",monospace;font-size:13px;display:grid;gap:6px}
+  .frame{
+    display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;
+    background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;
+  }
+  .frame .id{font-weight:700;min-width:52px}
+  .frame .name{color:var(--muted);min-width:58px}
+  .bytes{display:flex;gap:4px;flex-wrap:wrap}
+  .byte{padding:2px 6px;border-radius:5px;background:var(--chip);font-weight:500}
+  .byte.s0{box-shadow:inset 0 -3px 0 var(--amber)}
+  .byte.s1{box-shadow:inset 0 -3px 0 var(--cyan)}
+  .byte.s2{box-shadow:inset 0 -3px 0 var(--violet)}
+  .byte.s3{box-shadow:inset 0 -3px 0 var(--green)}
+  .byte.s4{box-shadow:inset 0 -3px 0 var(--red)}
+  .frame .decoded{color:var(--muted);flex:1 1 220px}
+  .frame .decoded b{color:var(--ink);font-weight:500}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
+  .legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--chip)}
+  .legend .l0::before{background:var(--amber)} .legend .l1::before{background:var(--cyan)}
+  .legend .l2::before{background:var(--violet)} .legend .l3::before{background:var(--green)}
+  .legend .l4::before{background:var(--red)}
+
+  .decoder-form{display:flex;flex-wrap:wrap;gap:10px}
+  .decoder-form .field{display:grid;gap:5px}
+  .decoder-form label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+  .decoder-form input{
+    font-family:"IBM Plex Mono",monospace;font-size:16px;min-height:48px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;
+  }
+  #in-id{width:110px} #in-bytes{flex:1;min-width:200px}
+  .decoder-form .field.grow{flex:1}
+  .decoder-form button{align-self:end;min-height:48px}
+  .decode-out{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip-out{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-family:"IBM Plex Mono",monospace;font-size:14px}
+  .chip-out b{font-size:18px}
+  .chip-out .k{color:var(--muted);display:block;font-size:11px;letter-spacing:.1em;margin-bottom:2px}
+  .decode-err{color:var(--red);font-family:"IBM Plex Mono",monospace;font-size:14px;margin-top:14px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .presets button{min-height:40px;font-size:12px;padding:8px 12px;color:var(--muted)}
+
+  .layout{display:grid;gap:0;font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .layout .row{
+    display:grid;grid-template-columns:64px 1.2fr 110px 90px 90px 1fr;gap:10px;
+    padding:9px 6px;border-bottom:1px solid var(--line);align-items:center;
+  }
+  .layout .row.head{color:var(--muted);font-size:11px;letter-spacing:.12em}
+  .layout .row:last-child{border-bottom:0}
+  @media (max-width:640px){
+    .layout .row{grid-template-columns:56px 1fr 84px;row-gap:2px}
+    .layout .hide-m{display:none}
+  }
+
+  footer{margin-top:26px;color:var(--muted);font-size:14px;line-height:1.6}
+  footer code{font-family:"IBM Plex Mono",monospace;background:var(--chip);padding:1px 6px;border-radius:5px;font-size:.92em;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="day">DAY 1 · BUILD IN PUBLIC</div>
+    <h1>CAN frame decoder <span class="hex">0x0C8</span></h1>
+    <p class="sub">Cars talk on a CAN bus: ECUs broadcast raw frames like <code>0x0C8&nbsp; 2E E0 3C 82 7D 03</code> — an ID and hex bytes, no labels. This dashboard runs the same decode logic as the Python sim: a fake bus packs signals into raw bytes, the decoder reads them back as rpm, speed, battery and tyre pressures.</p>
+  </header>
+
+  <div class="controls">
+    <button id="btn-play" class="primary" type="button">Pause bus</button>
+    <div class="seg" role="group" aria-label="Drive mode">
+      <button id="mode-auto" type="button" aria-pressed="true">Auto drive</button>
+      <button id="mode-manual" type="button" aria-pressed="false">Manual</button>
+    </div>
+    <div class="throttle-ctl" id="throttle-ctl">
+      <label for="throttle-slider">THROTTLE</label>
+      <input type="range" id="throttle-slider" min="0" max="100" value="0">
+    </div>
+    <span class="bus-state"><span class="dot" id="bus-dot"></span><span id="bus-label">bus live · 3 frames</span></span>
+  </div>
+
+  <div class="alert" id="tpms-alert" role="status">
+    <span aria-hidden="true">⚠</span>
+    <span><b>Tyre pressure low — rear right.</b> <span class="mono" id="alert-detail">206 kPa vs ~230 kPa on the others. The decoder spotted it from frame 0x2F0.</span></span>
+  </div>
+
+  <div class="grid">
+    <div class="panel engine">
+      <h2>ENGINE <span class="fid">· frame 0x0C8 · 6 bytes</span></h2>
+      <div class="cluster">
+        <svg class="gauge" viewBox="0 0 220 160" role="img" aria-label="Engine RPM gauge">
+          <path class="arc-bg" id="arc-bg" fill="none" stroke-width="12" stroke-linecap="round"></path>
+          <path class="arc-val" id="arc-val" fill="none" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"></path>
+          <g id="ticks"></g>
+          <line class="needle" id="needle" x1="110" y1="104" x2="110" y2="42" stroke-width="3" stroke-linecap="round"></line>
+          <circle cx="110" cy="104" r="6" fill="var(--amber)"></circle>
+          <text class="rpm-num" id="rpm-num" x="110" y="140" text-anchor="middle">0</text>
+          <text class="rpm-unit" x="110" y="152" text-anchor="middle">RPM</text>
+        </svg>
+        <div class="speedo">
+          <div class="speed-num" id="speed-num">0</div>
+          <div class="speed-unit">KM/H</div>
+          <div class="gear">GEAR <b id="gear-num">1</b></div>
+        </div>
+      </div>
+      <div class="bars">
+        <div class="bar-row">
+          <label>COOLANT <output id="coolant-out">40 °C</output></label>
+          <div class="track"><div class="fill coolant" id="coolant-fill" style="width:20%"></div></div>
+        </div>
+        <div class="bar-row">
+          <label>THROTTLE <output id="throttle-out">0 %</output></label>
+          <div class="track"><div class="fill throttle" id="throttle-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel battery">
+        <h2>BATTERY <span class="fid">· frame 0x1A4 · 5 bytes</span></h2>
+        <div class="big-pair">
+          <div class="stat">
+            <div class="v"><span id="volt-num">355</span><small> V</small></div>
+            <div class="k">PACK VOLTAGE</div>
+          </div>
+          <div class="stat">
+            <div class="v"><span id="curr-num">0</span><small> A</small></div>
+            <div class="k">CURRENT · SIGNED</div>
+            <div class="note" id="curr-note">discharging</div>
+          </div>
+        </div>
+        <div class="bars" style="grid-template-columns:1fr">
+          <div class="bar-row">
+            <label>STATE OF CHARGE <output id="soc-out">82 %</output></label>
+            <div class="track"><div class="fill soc" id="soc-fill" style="width:82%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel tpms">
+        <h2>TYRE PRESSURE <span class="fid">· frame 0x2F0 · kPa</span></h2>
+        <div class="car-wrap">
+          <div>
+            <div class="tyre"><div class="p" id="p-fl">233</div><div class="k">FRONT L</div></div>
+            <div class="tyre"><div class="p" id="p-rl">228</div><div class="k">REAR L</div></div>
+          </div>
+          <svg class="car" viewBox="0 0 80 150" aria-hidden="true">
+            <rect class="wheel" x="2" y="22" width="10" height="26" rx="3"></rect>
+            <rect class="wheel" x="68" y="22" width="10" height="26" rx="3"></rect>
+            <rect class="wheel" x="2" y="104" width="10" height="26" rx="3"></rect>
+            <rect class="wheel low" x="68" y="104" width="10" height="26" rx="3"></rect>
+            <path class="body" d="M16 8 Q40 0 64 8 L68 40 L68 112 Q68 142 40 142 Q12 142 12 112 L12 40 Z"></path>
+            <path class="glass" d="M20 44 L60 44 L57 66 L23 66 Z"></path>
+            <path class="glass" d="M23 74 L57 74 L59 98 L21 98 Z"></path>
+          </svg>
+          <div>
+            <div class="tyre"><div class="p" id="p-fr">231</div><div class="k">FRONT R</div></div>
+            <div class="tyre low"><div class="p" id="p-rr">206</div><div class="k">REAR R · LOW</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="panel block">
+    <h2>BUS MONITOR — RAW FRAMES IN, SIGNALS OUT</h2>
+    <p class="hint">Every frame the fake bus sends, exactly as the decoder receives it. The coloured underline on each byte shows which signal it belongs to.</p>
+    <div class="log" id="log" aria-live="off"></div>
+    <div class="legend">
+      <span class="l0">signal 1</span><span class="l1">signal 2</span><span class="l2">signal 3</span>
+      <span class="l3">signal 4</span><span class="l4">signal 5</span>
+    </div>
+  </section>
+
+  <section class="panel block">
+    <h2>TRY THE DECODER</h2>
+    <p class="hint">Paste any frame. Unknown IDs and wrong byte counts get rejected, same as the Python version — a decoder should never guess.</p>
+    <form class="decoder-form" id="decoder-form">
+      <div class="field">
+        <label for="in-id">CAN ID (HEX)</label>
+        <input id="in-id" value="0x0C8" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field grow">
+        <label for="in-bytes">DATA BYTES (HEX)</label>
+        <input id="in-bytes" value="2E E0 3C 82 7D 03" autocomplete="off" spellcheck="false">
+      </div>
+      <button type="submit" class="primary">Decode</button>
+    </form>
+    <div class="presets">
+      <button type="button" data-preset="0x1A4|8A AC 01 4A A4">battery example</button>
+      <button type="button" data-preset="0x2F0|AA A8 A6 96">tpms example</button>
+      <button type="button" data-preset="0x0C8|2E E0 3C">wrong DLC</button>
+      <button type="button" data-preset="0x777|DE AD BE EF">unknown ID</button>
+    </div>
+    <div id="decode-result"></div>
+  </section>
+
+  <section class="panel block">
+    <h2>SIGNAL LAYOUT — THE MINI-DBC</h2>
+    <p class="hint">Physical value = raw × scale + offset. In a real project this table lives in a DBC file; here it is three invented frames modelled on typical automotive ones.</p>
+    <div class="layout" id="layout"></div>
+  </section>
+
+  <footer>
+    Built in Python first (<code>can_decoder.py</code>, 6 unit tests: scaling, signed current, unknown ID, wrong DLC, round-trip, simulated frames), then mirrored here in the browser. Next ideas: parse a real <code>.dbc</code>, bit-level signals that cross byte boundaries, CAN FD, logging frames to CSV.
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* Signal layouts — identical to can_decoder.py */
+var FRAMES = {
+  0x0C8: { name:"engine", dlc:6, signals:[
+    {name:"rpm",          start:0, len:2, scale:0.25,  offset:0,   unit:"rpm"},
+    {name:"speed",        start:2, len:1, scale:1,     offset:0,   unit:"km/h"},
+    {name:"coolant_temp", start:3, len:1, scale:1,     offset:-40, unit:"°C"},
+    {name:"throttle",     start:4, len:1, scale:0.4,   offset:0,   unit:"%"},
+    {name:"gear",         start:5, len:1, scale:1,     offset:0,   unit:""}
+  ]},
+  0x1A4: { name:"battery", dlc:5, signals:[
+    {name:"pack_voltage", start:0, len:2, scale:0.01,  offset:0, unit:"V"},
+    {name:"current",      start:2, len:2, scale:0.1,   offset:0, unit:"A", signed:true},
+    {name:"soc",          start:4, len:1, scale:0.5,   offset:0, unit:"%"}
+  ]},
+  0x2F0: { name:"tpms", dlc:4, signals:[
+    {name:"pressure_fl", start:0, len:1, scale:1.373, offset:0, unit:"kPa"},
+    {name:"pressure_fr", start:1, len:1, scale:1.373, offset:0, unit:"kPa"},
+    {name:"pressure_rl", start:2, len:1, scale:1.373, offset:0, unit:"kPa"},
+    {name:"pressure_rr", start:3, len:1, scale:1.373, offset:0, unit:"kPa"}
+  ]}
+};
+
+function decode(id, data){
+  var frame = FRAMES[id];
+  if(!frame) throw new Error("unknown CAN id 0x" + id.toString(16).toUpperCase().padStart(3,"0") + " (no signal layout)");
+  if(data.length !== frame.dlc)
+    throw new Error("0x" + id.toString(16).toUpperCase().padStart(3,"0") + " (" + frame.name + ") expects " + frame.dlc + " bytes, got " + data.length);
+  var out = {};
+  frame.signals.forEach(function(sig){
+    var raw = 0;
+    for(var i=0;i<sig.len;i++) raw = raw*256 + data[sig.start+i];
+    if(sig.signed && raw >= Math.pow(2, sig.len*8-1)) raw -= Math.pow(2, sig.len*8);
+    out[sig.name] = Math.round((raw*sig.scale + sig.offset)*100)/100;
+  });
+  return out;
+}
+function encode(id, values){
+  var frame = FRAMES[id], data = new Array(frame.dlc).fill(0);
+  frame.signals.forEach(function(sig){
+    var raw = Math.round((values[sig.name]-sig.offset)/sig.scale);
+    if(raw < 0) raw += Math.pow(2, sig.len*8);
+    for(var i=sig.len-1;i>=0;i--){ data[sig.start+i] = raw % 256; raw = Math.floor(raw/256); }
+  });
+  return data;
+}
+
+/* ---------- gauge geometry ---------- */
+var RPM_MAX = 7000, A0 = -120, A1 = 120; /* degrees from vertical */
+function polar(cx, cy, r, deg){
+  var rad = (deg-90) * Math.PI/180;
+  return [cx + r*Math.cos(rad), cy + r*Math.sin(rad)];
+}
+function arcPath(cx, cy, r, a0, a1){
+  var p0 = polar(cx,cy,r,a0), p1 = polar(cx,cy,r,a1);
+  return "M" + p0[0].toFixed(1) + " " + p0[1].toFixed(1) +
+         " A" + r + " " + r + " 0 " + (a1-a0>180?1:0) + " 1 " + p1[0].toFixed(1) + " " + p1[1].toFixed(1);
+}
+document.getElementById("arc-bg").setAttribute("d", arcPath(110,104,86,A0,A1));
+document.getElementById("arc-val").setAttribute("d", arcPath(110,104,86,A0,A1));
+(function ticks(){
+  var g = document.getElementById("ticks"), html = "";
+  for(var k=0;k<=7;k++){
+    var deg = A0 + (A1-A0)*k/7, p = polar(110,104,66,deg);
+    html += '<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+3).toFixed(1)+'" text-anchor="middle">'+k+'</text>';
+  }
+  g.innerHTML = html;
+})();
+
+/* ---------- simulation (mirrors simulate() in the Python) ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var running = true, manual = false, t = 0, tickCount = 0;
+var manualRpm = 900, coolant = 40, soc = 82;
+
+function simulate(){
+  var engineVals, batteryVals;
+  if(!manual){
+    var rpm = 900 + 1600*(0.5 + 0.5*Math.sin(t/3));
+    var speed = Math.max(0, (rpm-900)/45);
+    coolant = Math.min(92, 40 + t*0.8);
+    soc = Math.max(5, 82 - t*0.05);
+    engineVals = { rpm:rpm, speed:speed, coolant_temp:coolant,
+      throttle:18 + 55*(0.5 + 0.5*Math.sin(t/3)), gear:1 + Math.floor(speed/25) };
+    batteryVals = { pack_voltage:355 + 8*Math.sin(t/5),
+      current:-12 + 90*(0.5 + 0.5*Math.sin(t/3)), soc:soc };
+  } else {
+    var thr = Number($("throttle-slider").value);
+    var target = 900 + thr/100*5600;
+    manualRpm += (target - manualRpm)*0.12;
+    var spd = Math.max(0, (manualRpm-900)/45);
+    coolant = Math.min(96, coolant + (thr>5 ? 0.05 : -0.01));
+    if(coolant < 40) coolant = 40;
+    soc = Math.max(5, soc - thr*0.00004);
+    engineVals = { rpm:manualRpm, speed:spd, coolant_temp:coolant,
+      throttle:thr, gear:Math.min(6, 1 + Math.floor(spd/25)) };
+    batteryVals = { pack_voltage:355 + 8*Math.sin(t/5) - thr*0.06,
+      current:-12 + thr*1.5, soc:soc };
+  }
+  return [
+    [0x0C8, encode(0x0C8, engineVals)],
+    [0x1A4, encode(0x1A4, batteryVals)],
+    [0x2F0, encode(0x2F0, {pressure_fl:233, pressure_fr:231, pressure_rl:228, pressure_rr:206})]
+  ];
+}
+
+function fmt(v){ return (Math.round(v*10)/10).toString().replace(/\.0$/,""); }
+
+function render(frames){
+  var eng = decode(0x0C8, frames[0][1]);
+  var bat = decode(0x1A4, frames[1][1]);
+  var tp  = decode(0x2F0, frames[2][1]);
+
+  var frac = Math.min(1, eng.rpm/RPM_MAX);
+  $("arc-val").setAttribute("stroke-dasharray", (frac*100) + " 100");
+  $("needle").style.transform = "rotate(" + (A0 + (A1-A0)*frac) + "deg)";
+  $("rpm-num").textContent = Math.round(eng.rpm);
+  $("speed-num").textContent = Math.round(eng.speed);
+  $("gear-num").textContent = eng.gear;
+  $("coolant-out").textContent = Math.round(eng.coolant_temp) + " °C";
+  $("coolant-fill").style.width = Math.min(100, eng.coolant_temp/110*100) + "%";
+  $("throttle-out").textContent = fmt(eng.throttle) + " %";
+  $("throttle-fill").style.width = eng.throttle + "%";
+
+  $("volt-num").textContent = fmt(bat.pack_voltage);
+  $("curr-num").textContent = fmt(bat.current);
+  $("curr-note").textContent = bat.current < 0 ? "charging (regen)" : "discharging";
+  $("soc-out").textContent = fmt(bat.soc) + " %";
+  $("soc-fill").style.width = bat.soc + "%";
+
+  $("p-fl").textContent = Math.round(tp.pressure_fl);
+  $("p-fr").textContent = Math.round(tp.pressure_fr);
+  $("p-rl").textContent = Math.round(tp.pressure_rl);
+  $("p-rr").textContent = Math.round(tp.pressure_rr);
+}
+
+function logFrames(frames){
+  var log = $("log");
+  frames.forEach(function(pair){
+    var id = pair[0], data = pair[1], frame = FRAMES[id], dec = decode(id, data);
+    var byteOwner = [];
+    frame.signals.forEach(function(sig, si){
+      for(var i=0;i<sig.len;i++) byteOwner[sig.start+i] = si;
+    });
+    var bytesHtml = data.map(function(b, i){
+      return '<span class="byte s'+byteOwner[i]+'">' + b.toString(16).toUpperCase().padStart(2,"0") + "</span>";
+    }).join("");
+    var decHtml = frame.signals.map(function(sig){
+      return sig.name + "=<b>" + fmt(dec[sig.name]) + (sig.unit ? " " + sig.unit : "") + "</b>";
+    }).join(" &nbsp;");
+    var row = document.createElement("div");
+    row.className = "frame";
+    row.innerHTML = '<span class="id">0x' + id.toString(16).toUpperCase().padStart(3,"0") + '</span>' +
+      '<span class="name">' + frame.name + '</span>' +
+      '<span class="bytes">' + bytesHtml + '</span>' +
+      '<span class="decoded">→ ' + decHtml + '</span>';
+    log.insertBefore(row, log.firstChild);
+  });
+  while(log.children.length > 9) log.removeChild(log.lastChild);
+}
+
+function step(){
+  if(!running) return;
+  t += 0.12; tickCount++;
+  var frames = simulate();
+  render(frames);
+  if(tickCount % 4 === 0) logFrames(frames);
+}
+var timer = setInterval(step, 120);
+/* first paint + a few log rows even before the interval settles */
+(function init(){
+  var frames = simulate(); render(frames); logFrames(frames);
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) setRunning(false);
+})();
+
+function setRunning(on){
+  running = on;
+  $("btn-play").textContent = on ? "Pause bus" : "Resume bus";
+  $("bus-dot").className = "dot" + (on ? "" : " off");
+  $("bus-label").textContent = on ? "bus live · 3 frames" : "bus paused";
+}
+$("btn-play").addEventListener("click", function(){ setRunning(!running); });
+
+function setManual(on){
+  manual = on;
+  $("mode-auto").setAttribute("aria-pressed", String(!on));
+  $("mode-manual").setAttribute("aria-pressed", String(on));
+  $("throttle-ctl").className = "throttle-ctl" + (on ? " on" : "");
+  if(on && !running) setRunning(true);
+}
+$("mode-auto").addEventListener("click", function(){ setManual(false); });
+$("mode-manual").addEventListener("click", function(){ setManual(true); });
+
+/* ---------- try-the-decoder ---------- */
+function runDecode(){
+  var out = $("decode-result");
+  try{
+    var idText = $("in-id").value.trim().replace(/^0x/i, "");
+    if(!/^[0-9a-fA-F]+$/.test(idText)) throw new Error("CAN ID must be hex, like 0x0C8");
+    var id = parseInt(idText, 16);
+    var byteText = $("in-bytes").value.trim().replace(/0x/gi, "").replace(/[\s,]+/g, " ").trim();
+    var parts = byteText === "" ? [] : byteText.split(" ");
+    if(parts.length === 1 && parts[0].length > 2 && parts[0].length % 2 === 0)
+      parts = parts[0].match(/../g);
+    var data = parts.map(function(p){
+      if(!/^[0-9a-fA-F]{1,2}$/.test(p)) throw new Error('"' + p + '" is not a hex byte');
+      return parseInt(p, 16);
+    });
+    var dec = decode(id, data), frame = FRAMES[id];
+    out.innerHTML = '<div class="decode-out">' + frame.signals.map(function(sig){
+      return '<span class="chip-out"><span class="k">' + sig.name.toUpperCase() + '</span><b>' +
+        fmt(dec[sig.name]) + "</b>" + (sig.unit ? " " + sig.unit : "") + "</span>";
+    }).join("") + "</div>";
+  }catch(err){
+    out.innerHTML = '<p class="decode-err">✕ ' + err.message + "</p>";
+  }
+}
+$("decoder-form").addEventListener("submit", function(e){ e.preventDefault(); runDecode(); });
+document.querySelectorAll("[data-preset]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var parts = btn.getAttribute("data-preset").split("|");
+    $("in-id").value = parts[0]; $("in-bytes").value = parts[1]; runDecode();
+  });
+});
+runDecode();
+
+/* ---------- signal layout table ---------- */
+(function layout(){
+  var rows = ['<div class="row head"><span>ID</span><span>SIGNAL</span><span>BYTES</span>' +
+    '<span class="hide-m">SCALE</span><span class="hide-m">OFFSET</span><span>UNIT</span></div>'];
+  Object.keys(FRAMES).forEach(function(id){
+    var frame = FRAMES[id];
+    frame.signals.forEach(function(sig){
+      var bytes = sig.len === 1 ? "byte " + sig.start : "bytes " + sig.start + "–" + (sig.start+sig.len-1);
+      rows.push('<div class="row"><span>0x' + Number(id).toString(16).toUpperCase().padStart(3,"0") + "</span>" +
+        "<span>" + sig.name + (sig.signed ? " (signed)" : "") + "</span>" +
+        "<span>" + bytes + "</span>" +
+        '<span class="hide-m">×' + sig.scale + "</span>" +
+        '<span class="hide-m">' + (sig.offset ? sig.offset : "—") + "</span>" +
+        "<span>" + (sig.unit || "—") + "</span></div>");
+    });
+  });
+  $("layout").innerHTML = rows.join("");
+})();
+</script>
+</body>
+</html>
