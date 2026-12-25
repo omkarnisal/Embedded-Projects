@@ -31,10 +31,10 @@
   #loader-sub { margin-top: 13px; font-size: 12.5px; color: rgba(245,239,228,.72); line-height: 1.5; }
   @media (prefers-reduced-motion: reduce) { .loader-bar span { animation: none; width: 100%; } }
   #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 3;
-    background: radial-gradient(ellipse at center, transparent 56%, rgba(8,10,18,.42) 100%); }
+    background: radial-gradient(ellipse at center, transparent 62%, rgba(8,10,18,.24) 100%); }
   #speedlines { position: fixed; inset: 0; pointer-events: none; z-index: 3; opacity: 0; transition: opacity .25s;
     background: radial-gradient(ellipse at center, transparent 52%, rgba(190,225,255,.18) 88%, rgba(255,255,255,.26) 100%); }
-  .plate { background: rgba(14,17,24,.60); border: 1px solid rgba(245,239,228,.16); border-radius: 14px;
+  .plate { background: rgba(14,17,24,.52); border: 1px solid rgba(245,239,228,.12); border-radius: 14px;
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 8px 28px rgba(0,0,0,.38); }
   button { font-family: inherit; cursor: pointer; color: inherit; }
   button:focus-visible { outline: 2px solid #ffb35c; outline-offset: 2px; }
@@ -59,6 +59,8 @@
   /* fullscreen is always offered — PC + mobile Chrome honour the request;
      views that refuse it get an honest toast, never a missing button */
   #toggles #btn-fullscreen { border-color: rgba(255,179,92,.65); color: #ffe3bd; font-weight: 750; }
+  /* minimalist HUD: Light / Sound / Exit live in Settings */
+  #btn-time, #btn-sound, #btn-exit { display: none; }
   html:fullscreen, html:-webkit-full-screen { background: #0d1117; }
   html:fullscreen body, html:-webkit-full-screen body { width: 100%; height: 100%; }
   html:fullscreen #game, html:-webkit-full-screen #game { width: 100%; height: 100%; }
@@ -69,8 +71,51 @@
   #toast h2 { font-size: 18px; font-weight: 750; }
   #toast p { font-size: 12.5px; color: rgba(245,239,228,.84); margin-top: 2px; line-height: 1.45; }
 
-  #mapwrap { position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); z-index: 10; padding: 5px; border-radius: 50%; }
-  #minimap { display: block; width: 124px; height: 124px; border-radius: 50%; }
+  #mapwrap { position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); z-index: 10; padding: 5px; border-radius: 50%; cursor: pointer; }
+  #minimap { display: block; width: 142px; height: 142px; border-radius: 50%; }
+  /* big map (M / tap minimap) */
+  #bigmap-card { width: min(660px, 100%); padding: 16px 18px 14px; }
+  .bigmap-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .bigmap-head .kicker { text-align: left; }
+  #bigmap-card h1 { text-align: left; font-size: clamp(20px, 4.6vw, 27px); margin: 2px 0 0; }
+  #bigmap-close { flex: none; width: 42px; height: 42px; border-radius: 50%; font-size: 17px; font-weight: 800;
+    background: rgba(245,239,228,.08); border: 1.5px solid rgba(245,239,228,.3); }
+  #bigmap-close:active { background: rgba(255,179,92,.4); }
+  #bigmap { display: block; width: min(100%, 56dvh); aspect-ratio: 1; margin: 10px auto 4px;
+    border-radius: 18px; border: 1px solid rgba(255,207,153,.35); background: #16202a; }
+  #bigmap-legend { display: flex; flex-wrap: wrap; gap: 5px 14px; justify-content: center;
+    font-size: 12px; font-weight: 650; color: rgba(245,239,228,.88); padding: 8px 2px 0; }
+  #bigmap-legend i { display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px; border-radius: 50%; margin-right: 5px; vertical-align: -2px;
+    font-style: normal; font-size: 9.5px; font-weight: 800; }
+  #bigmap-legend .lg-you { background: #ff9a3c; border: 2px solid #fff; }
+  #bigmap-legend .lg-mission { background: #3ec8e8; color: #08303e; border: 1.5px solid #fff; }
+  #bigmap-legend .lg-stop { background: rgba(16,20,28,.7); color: #ffe3bd; border: 1.5px solid #ffb35c; }
+  #bigmap-legend .lg-friend { background: #ff7ab0; border: 2px solid #fff; }
+  #bigmap-note { text-align: center; }
+  /* NPC greeting bubble + dialogue */
+  #npc-bubble { position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(158px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index: 12; max-width: min(88vw, 430px); padding: 9px 16px 10px; text-align: center;
+    pointer-events: none; border-radius: 16px; }
+  #npc-bubble-name { font-size: 10.5px; letter-spacing: .22em; font-weight: 800;
+    color: #8fe3ff; text-transform: uppercase; }
+  #npc-bubble-text { font-size: 14px; font-weight: 650; line-height: 1.4; margin-top: 2px; }
+  #dialogue-card { width: min(480px, 100%); padding: 20px 22px 16px; }
+  #dialogue-card .kicker { text-align: left; }
+  #dialogue-line { font-size: 16.5px; line-height: 1.55; font-weight: 600;
+    margin: 8px 0 14px; min-height: 52px; }
+  #dialogue-opts { display: flex; flex-direction: column; gap: 8px; }
+  .dlg-opt { min-height: 48px; padding: 11px 16px; border-radius: 13px; text-align: left;
+    font-size: 14.5px; font-weight: 700; color: #ffe3bd;
+    background: rgba(255,179,92,.13); border: 1.5px solid rgba(255,179,92,.5); }
+  .dlg-opt:active { background: rgba(255,179,92,.38); }
+  @media (pointer: coarse), (max-width: 820px) {
+    #npc-bubble { bottom: calc(206px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      max-width: min(92vw, 430px); padding: 8px 14px 9px; }
+    #npc-bubble-text { font-size: 13px; }
+    .dlg-opt { min-height: 52px; }
+  }
 
   #speedo { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); z-index: 10;
     width: 154px; padding: 7px 12px 9px; text-align: center; }
@@ -134,7 +179,7 @@
     #btn-time, #btn-sound, #btn-exit { display: none; }
     #mapwrap { left: max(8px, env(safe-area-inset-left)); right: auto; bottom: auto;
       top: calc(84px + max(env(safe-area-inset-top),0px)); padding: 3px; }
-    #minimap { width: 66px; height: 66px; }
+    #minimap { width: 78px; height: 78px; }
     #speedo { right: max(8px, env(safe-area-inset-right)); width: 102px; padding: 5px 9px 7px;
       bottom: calc(148px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
     #speed-num { font-size: 22px; margin-top: -19px; }
@@ -183,7 +228,7 @@
     #toggles { flex-direction: row; gap: 5px; }
     #toggles button { min-height: 30px; padding: 4px 9px; font-size: 11px; }
     #mapwrap { top: calc(62px + max(env(safe-area-inset-top),0px)); bottom: auto; }
-    #minimap { width: 58px; height: 58px; }
+    #minimap { width: 66px; height: 66px; }
     #speedo { width: 94px; bottom: calc(134px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
     #speed-num { font-size: 20px; margin-top: -17px; }
     #touch .cluster { gap: 7px; }
@@ -333,7 +378,7 @@
     min-width: 92px; font-size: 15px; }
   @media (pointer: coarse), (max-width: 820px) {
     #wallet { font-size: 11px; margin-top: 4px; padding-top: 4px; }
-    #mission { top: calc(162px + max(env(safe-area-inset-top),0px)); left: max(8px, env(safe-area-inset-left));
+    #mission { top: calc(176px + max(env(safe-area-inset-top),0px)); left: max(8px, env(safe-area-inset-left));
       max-width: 54vw; padding: 6px 10px 7px; }
     #mission-title { font-size: 12px; } #mission-sub { font-size: 11px; }
     #photo-bar button { min-height: 44px; padding: 8px 12px; font-size: 12.5px; }
@@ -403,13 +448,14 @@
   <button id="btn-sound" type="button">Sound on</button>
   <button id="btn-reset" type="button" class="hidden">To road</button>
   <button id="btn-fullscreen" type="button" aria-label="Toggle fullscreen" aria-pressed="false" title="Fullscreen (F)">&#9974; Full</button>
-  <button id="btn-board" type="button">Missions</button>
+  <button id="btn-map" type="button" title="Big map (M)">&#128506; Map</button>
+  <button id="btn-board" type="button" title="Missions board (N)">Missions</button>
   <button id="btn-settings" type="button">Settings</button>
   <button id="btn-exit" type="button">Exit</button>
 </div>
 
 <div id="toast" class="plate"><h2 id="toast-title"></h2><p id="toast-msg"></p></div>
-<div id="mapwrap" class="plate hidden"><canvas id="minimap" width="284" height="284"></canvas></div>
+<div id="mapwrap" class="plate hidden" title="Tap for the big map (M)"><canvas id="minimap" width="284" height="284"></canvas></div>
 
 <div id="speedo" class="plate hidden">
   <svg viewBox="0 0 160 92" aria-hidden="true">
@@ -453,7 +499,7 @@
 
 <div id="garage-panel">
   <div id="garage-head">
-    <div class="kicker">Omkar's garage · Sunday morning</div>
+    <div class="kicker">Jerry's garage · Sunday morning</div>
     <h1>Casual Sunday Ride</h1>
     <p id="garage-sub">Build your bike, then ride out — your beach house on South Beach, ghat hairpins, a night camp in the hills, and snow above it all.</p>
   </div>
@@ -461,7 +507,7 @@
   <div id="garage-foot">
     <button id="ride-btn" type="button">Ride out of the garage</button>
     <button id="mp-open-garage" type="button">&#128101; Ride together &mdash; 2 players, room code</button>
-    <div class="keys"><b>W</b> throttle · <b>S</b> brake · <b>A</b>/<b>D</b> lean · <b>Shift</b> boost · <b>C</b> camera · <b>F</b> fullscreen · <b>M</b> missions · <b>V</b> photo · <b>G</b> interact<br>✈ Sunday Airport east of town — plane on the apron, marked on the minimap. Missions, daily tasks and the bike shop are on the Missions board.</div>
+    <div class="keys"><b>W</b> throttle · <b>S</b> brake · <b>A</b>/<b>D</b> lean · <b>Shift</b> boost · <b>C</b> camera · <b>F</b> fullscreen · <b>M</b> big map · <b>N</b> missions · <b>V</b> photo · <b>G</b> talk · <b>K</b> cat<br>Tap the minimap (or press M) for the big map — beach house, airport, snow, camp, portal, petrol and chai all marked. Missions, daily tasks and the bike shop are on the Missions board (N).</div>
   </div>
 </div>
 
@@ -503,7 +549,7 @@
       <button class="set-btn" id="set-quality" type="button">Auto</button></div>
     <div class="set-row" id="set-fullscreen-row"><div><div class="set-lbl">Fullscreen</div><div class="set-sub" id="set-fullscreen-sub">Fill the whole screen (F)</div></div>
       <button class="set-btn" id="set-fullscreen" type="button" aria-pressed="false">Fullscreen</button></div>
-    <div class="set-row"><div><div class="set-lbl">Minimap</div><div class="set-sub">Route map in the corner</div></div>
+    <div class="set-row"><div><div class="set-lbl">Minimap</div><div class="set-sub">Route map in the corner — tap it or press M for the big map with everything marked</div></div>
       <button class="set-btn" id="set-map" type="button">On</button></div>
     <div class="set-row"><div><div class="set-lbl">Motion effects</div><div class="set-sub">Speed lines and camera shake</div></div>
       <button class="set-btn" id="set-motion" type="button">On</button></div>
@@ -511,7 +557,7 @@
       <button class="set-btn" id="set-mp" type="button">Open</button></div>
     <div class="set-row"><div><div class="set-lbl">Garage</div><div class="set-sub">Paint, rider and Ronin custom parts</div></div>
       <button class="set-btn" id="set-garage" type="button">Garage</button></div>
-    <div class="set-row"><div><div class="set-lbl">Sunday board</div><div class="set-sub">Missions, daily tasks (reset 6 PM IST), coins, bike shop, home upgrades (M)</div></div>
+    <div class="set-row"><div><div class="set-lbl">Sunday board</div><div class="set-sub">Missions, daily tasks (reset 6 PM IST), coins, bike shop, home upgrades (N)</div></div>
       <button class="set-btn" id="set-board" type="button">Open</button></div>
     <div class="set-row"><div><div class="set-lbl">Weather</div><div class="set-sub">Clear, monsoon rain with wet grip, ghat fog — or auto (R)</div></div>
       <button class="set-btn" id="set-weather" type="button">Auto</button></div>
@@ -519,9 +565,11 @@
       <button class="set-btn" id="set-photo" type="button">Open</button></div>
     <div class="set-row"><div><div class="set-lbl">Pillion</div><div class="set-sub">A passenger on the back seat (B)</div></div>
       <button class="set-btn" id="set-pillion" type="button">Off</button></div>
+    <div class="set-row"><div><div class="set-lbl">Cat buddy</div><div class="set-sub">Billi rides in your backpack, hops out and follows you on foot (K). Rosa aunty at the Beach Shack can introduce you</div></div>
+      <button class="set-btn" id="set-cat" type="button">Off</button></div>
     <div class="controls-list">
       <b>W</b> throttle · <b>S</b> brake / reverse · <b>A</b>/<b>D</b> lean · <b>Shift</b> boost<br>
-      <b>E</b> get on / off · <b>I</b> ignition · <b>C</b> camera · <b>T</b> light · <b>F</b> fullscreen · <b>Space</b> jump on foot<br>
+      <b>E</b> get on / off · <b>I</b> ignition · <b>C</b> camera · <b>T</b> light · <b>F</b> fullscreen · <b>M</b> big map · <b>N</b> missions · <b>G</b> talk · <b>K</b> cat buddy · <b>Space</b> jump on foot<br>
       Click the view for mouse look while walking and in first-person riding (Esc releases). In chase cam, drag to orbit.<br>
       Gears shift on their own — watch the gear number pop and the left boot tap the shifter.<br>
       Ultra pushes browser WebGL as far as it goes — MSAA, soft shadows, bloom, reflections, film grade. A native AAA engine still goes further; this is the web ceiling, tuned per device.<br>
@@ -529,7 +577,7 @@
       The <b>Tiger</b> is an ADV — grass costs it nothing: same speed, same grip as tarmac. The Ronin copes, the H2R hates it.<br>
       <b>Moon portal</b> at the south end of town — ride through for a low-gravity lap, portal back behind you.<br>
       <b>South Beach</b> is off the coast-road bend before the beach shacks — your beach house, pier and volleyball net, first stop on the route. Past the night camp the road keeps climbing to <b>Snow Point</b>: snow banks, a cabin and a frozen pond above the hill station.<br>
-      <b>Open world</b> — <b>M</b> Sunday board: missions (chai delivery, timed ghat run, photo spots, moon lap), daily tasks resetting <b>6 PM IST</b>, coins, bike shop, garage upgrades, beach-house furniture. <b>G</b> interact: cutting chai at the Sinhagad Road tapri, petrol at the pump (watch the fuel gauge — rain makes tarmac slippery, fog swallows the ghat). Tank dry in the middle of nowhere? Stop by the bike and <b>G</b> calls the garage — full tank delivered in a few seconds at double the pump price; if you cannot pay, the rest is udhaar, deducted from your next earnings. <b>V</b> photo mode, <b>B</b> pillion, <b>R</b> weather. Progress saves on this device. Voice chat lives in Ride together — both riders tap Voice and allow the mic.<br>
+      <b>Open world</b> — <b>M</b> big map (or tap the minimap): every place marked, dashed line to your mission. <b>N</b> Sunday board: missions (chai delivery, timed ghat run, photo spots, moon lap), daily tasks resetting <b>6 PM IST</b>, coins, bike shop, garage upgrades, beach-house furniture. <b>G</b> interact: cutting chai at the Sinhagad Road tapri, petrol at the pump (watch the fuel gauge — rain makes tarmac slippery, fog swallows the ghat). Tank dry in the middle of nowhere? Stop by the bike and <b>G</b> calls the garage — full tank delivered in a few seconds at double the pump price; if you cannot pay, the rest is udhaar, deducted from your next earnings. <b>V</b> photo mode, <b>B</b> pillion, <b>R</b> weather. <b>People</b> greet you when you ride up — Raju at the tapri, Bhau at the pump, Meera the lifeguard, Kaka Joseph on the pier, Rosa aunty at the Beach Shack, Tenzin at camp — <b>G</b> to talk back with dialogue options (chai and petrol live in their chats too). <b>K</b> brings Billi the cat: backpack on the bike, hops out and follows you on foot. Fish leap out of the sea all along the coast. Progress saves on this device. Voice chat lives in Ride together — both riders tap Voice and allow the mic.<br>
       Pune corner: Sinhagad Road through town, Khadakwasla Lake east of town, Lonavala sign at the garage gate. And on the Moon… look north.
     </div>
     <button class="set-btn wide" id="set-close" type="button">Back to the ride</button>
@@ -575,6 +623,44 @@
     <p class="sub" id="board-head">—</p>
     <div id="board-body"></div>
     <button class="set-btn wide" id="board-close" type="button">Back to the ride</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="bigmap-wrap">
+  <div class="card" id="bigmap-card">
+    <div class="bigmap-head">
+      <div><div class="kicker">Sunday map</div><h1 id="bigmap-title">Everything, one map</h1></div>
+      <button id="bigmap-close" type="button" aria-label="Close map">&#10005;</button>
+    </div>
+    <canvas id="bigmap" width="900" height="900"></canvas>
+    <div id="bigmap-legend">
+      <span><i class="lg-you"></i>You</span>
+      <span><i class="lg-mission">&#9733;</i>Mission</span>
+      <span><i class="lg-stop">1</i>Route stops</span>
+      <span>&#127968; Beach house</span>
+      <span>&#9981; Petrol</span>
+      <span>&#9749; Chai tapri</span>
+      <span>&#9992;&#65039; Airport</span>
+      <span>&#10052;&#65039; Snow Point</span>
+      <span>&#9978; Night Camp</span>
+      <span>&#127769; Moon portal</span>
+      <span>&#128247; Photo spot</span>
+      <span><i class="lg-friend"></i>Friend</span>
+    </div>
+    <p class="ow-note" id="bigmap-note">Press <b>M</b> or tap outside to close &middot; <b>N</b> opens the missions board. The dashed line points at your current mission.</p>
+  </div>
+</div>
+
+<div id="npc-bubble" class="plate hidden">
+  <div id="npc-bubble-name">Raju</div>
+  <div id="npc-bubble-text">Chai?</div>
+</div>
+
+<div class="overlay hidden" id="dialogue-wrap">
+  <div class="card" id="dialogue-card">
+    <div class="kicker" id="dialogue-name">Raju · chai tapri</div>
+    <p id="dialogue-line">…</p>
+    <div id="dialogue-opts"></div>
   </div>
 </div>
 
@@ -674,15 +760,15 @@ var lowEnd=(navigator.deviceMemory&&navigator.deviceMemory<=3)||
   (navigator.connection&&navigator.connection.saveData)||
   (isAndroid&&navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
 var TIERS={
-  ultra:{label:'Ultra · PC',pr:2.0,msaa:4,bloom:true,bloomScale:0.5,bloomStrength:0.5,bloomRadius:0.6,
+  ultra:{label:'Ultra · PC',pr:2.0,msaa:4,bloom:true,bloomScale:0.5,bloomStrength:0.34,bloomRadius:0.6,
     grade:true,shadow:4096,shadowRadius:135,shadowEvery:1,softShadow:true,aniso:16,tex:2,
     env:0.72,fogScale:1.28,camFar:6500,detail:1.35,terrainSeg:384,roadSeg:1750,moonSeg:152,
     exposure:1.05,particle:1.25,hudHz:30,mapEvery:0.12,consoleEvery:0.1,countFrac:1.35},
-  balanced:{label:'Balanced',pr:1.5,msaa:2,bloom:true,bloomScale:0.5,bloomStrength:0.32,bloomRadius:0.65,
+  balanced:{label:'Balanced',pr:1.5,msaa:2,bloom:true,bloomScale:0.5,bloomStrength:0.22,bloomRadius:0.65,
     grade:false,shadow:2048,shadowRadius:100,shadowEvery:1,softShadow:true,aniso:8,tex:1,
     env:0.32,fogScale:1,camFar:4300,detail:1,terrainSeg:320,roadSeg:1300,moonSeg:112,
     exposure:1,particle:1,hudHz:24,mapEvery:0.14,consoleEvery:0.12,countFrac:1},
-  mobile:{label:'Mobile smooth',pr:1.3,msaa:0,bloom:true,bloomScale:0.25,bloomStrength:0.26,bloomRadius:0.5,
+  mobile:{label:'Mobile smooth',pr:1.3,msaa:0,bloom:true,bloomScale:0.25,bloomStrength:0.18,bloomRadius:0.5,
     grade:false,shadow:1024,shadowRadius:74,shadowEvery:2,softShadow:false,aniso:4,tex:0.75,
     env:0.22,fogScale:0.84,camFar:2800,detail:0.62,terrainSeg:256,roadSeg:950,moonSeg:92,
     exposure:1,particle:0.65,hudHz:15,mapEvery:0.25,consoleEvery:0.22,countFrac:0.62},
@@ -776,7 +862,7 @@ try{
       'uniform sampler2D tDiffuse; uniform float uTime; uniform float uAmount; varying vec2 vUv;',
       'float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }',
       'void main(){ vec2 px=vec2(1.0/1920.0,1.0/1080.0);',
-      ' vec2 ca=(vUv-0.5)*0.0035*uAmount;',
+      ' vec2 ca=(vUv-0.5)*0.0015*uAmount;',
       ' vec4 c=texture2D(tDiffuse,vUv);',
       ' c.r=texture2D(tDiffuse,vUv+ca).r;',
       ' c.b=texture2D(tDiffuse,vUv-ca).b;',
@@ -784,13 +870,13 @@ try{
       '  +texture2D(tDiffuse,vUv-vec2(px.x,0.0)).rgb',
       '  +texture2D(tDiffuse,vUv+vec2(0.0,px.y)).rgb',
       '  +texture2D(tDiffuse,vUv-vec2(0.0,px.y)).rgb)*0.25;',
-      ' c.rgb+=(c.rgb-blur)*0.55*uAmount;',
+      ' c.rgb+=(c.rgb-blur)*0.35*uAmount;',
       ' float luma=dot(c.rgb,vec3(0.2126,0.7152,0.0722));',
-      ' c.rgb=mix(vec3(luma),c.rgb,1.0+0.19*uAmount);',
-      ' c.rgb=(c.rgb-0.5)*(1.0+0.14*uAmount)+0.5;',
+      ' c.rgb=mix(vec3(luma),c.rgb,1.0+0.07*uAmount);',
+      ' c.rgb=(c.rgb-0.5)*(1.0+0.07*uAmount)+0.5;',
       ' float d=distance(vUv,vec2(0.5,0.46));',
-      ' c.rgb*=1.0-smoothstep(0.52,0.98,d)*0.34*uAmount;',
-      ' c.rgb+=(hash(vUv*vec2(1920.0,1080.0)+fract(uTime)*7.13)-0.5)*0.016*uAmount;',
+      ' c.rgb*=1.0-smoothstep(0.52,0.98,d)*0.20*uAmount;',
+      ' c.rgb+=(hash(vUv*vec2(1920.0,1080.0)+fract(uTime)*7.13)-0.5)*0.008*uAmount;',
       ' gl_FragColor=c; }'].join('\n')
   });
   gradePass.enabled=TIER.grade;
@@ -1534,7 +1620,7 @@ var garageLights=[];
   roll.rotation.x=Math.PI/2;
   /* sign */
   var sign=mesh(new THREE.PlaneGeometry(9.5,2.2),
-    new THREE.MeshStandardMaterial({map:signTex(["OMKAR'S GARAGE","est. every sunday"],'#20262e','#ffcf99'),roughness:0.7}),
+    new THREE.MeshStandardMaterial({map:signTex(["JERRY'S GARAGE","est. every sunday"],'#20262e','#ffcf99'),roughness:0.7}),
     GARAGE.x-11.25,fy+4.85,GARAGE.z,g);
   sign.rotation.y=-Math.PI/2;sign.castShadow=false;
   /* strip lights + point lights */
@@ -1791,7 +1877,7 @@ var lighthouseBeam=null,lighthouseLampMat=null;
 })();
 
 
-/* ============================================================ south beach + Omkar's beach house */
+/* ============================================================ south beach + Jerry's beach house */
 (function buildSouthBeach(){
   var BH=BEACH_HOUSE;
   /* gravel track from the coast-road bend to the house */
@@ -1800,7 +1886,7 @@ var lighthouseBeam=null,lighthouseLampMat=null;
   ribbonCurve(new THREE.CatmullRomCurve3(trackPts),4.6,0.13,
     new THREE.MeshStandardMaterial({map:gravelTex,roughness:1,
       polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),5);
-  roadSign(-164,430,2.35,signTex(['SOUTH BEACH','Omkar\'s beach house'],'#7a4a24','#ffe9c4'),7.0,2.1,heightAt(-164,430));
+  roadSign(-164,430,2.35,signTex(['SOUTH BEACH','Jerry\'s beach house'],'#7a4a24','#ffe9c4'),7.0,2.1,heightAt(-164,430));
 
   /* ---- the house: stilts, glass front to the sea, big deck ---- */
   var g=new THREE.Group();g.position.set(BH.x,2.55,BH.z);scene.add(g);
@@ -1840,7 +1926,7 @@ var lighthouseBeam=null,lighthouseLampMat=null;
   smokeSources.push(V3(BH.x+3.4,2.55+6.9,BH.z-3.4));
   /* name board over the glass */
   var nameBoard=mesh(new THREE.PlaneGeometry(6.4,1.0),
-    new THREE.MeshStandardMaterial({map:signTex(['OMKAR\'S BEACH HOUSE'],'#173f3c','#ffe9c4'),roughness:0.7}),
+    new THREE.MeshStandardMaterial({map:signTex(['JERRY\'S BEACH HOUSE'],'#173f3c','#ffe9c4'),roughness:0.7}),
     -5.72,4.62,0,g);
   nameBoard.rotation.y=-Math.PI/2;nameBoard.castShadow=false;
   /* interior: sofa, rug, table, bed, kitchen counter — visible through the glass */
@@ -2460,7 +2546,7 @@ function scatterOK(x,z,minRoad){
 
 /* ============================================================ stops */
 var STOPS=[
-  {name:'Omkar\'s Beach House',msg:'Your own deck over the sand. Park east of the house, walk through to the sea. Boost refilled.',x:-256,z:472},
+  {name:'Jerry\'s Beach House',msg:'Your own deck over the sand. Park east of the house, walk through to the sea. Boost refilled.',x:-256,z:472},
   {name:'Beach Shack',msg:'Chai with sand between your toes. Boost refilled.',x:-238,z:196},
   {name:'Lighthouse Point',msg:'The whole coast below you. Boost refilled.',x:-292,z:-150},
   {name:'Ghat Viewpoint',msg:'Hairpins done, valley spread out behind. Boost refilled.',x:204,z:-396},
@@ -2632,7 +2718,7 @@ function profileMesh(pts,width,mat,bevel){
   m.castShadow=true;m.receiveShadow=true;return m;
 }
 function addConsole(parent,x,y,z,tiltX,w,h){
-  var cv=document.createElement('canvas');cv.width=256;cv.height=168;
+  var cv=document.createElement('canvas');cv.width=512;cv.height=336;
   var tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
   var grp=new THREE.Group();grp.position.set(x,y,z);grp.rotation.x=-tiltX;parent.add(grp);
   mesh(rbox(w||0.17,h||0.115,0.028,0.012),std(0x22252b,0.72,0.2),0,0,0,grp);
@@ -2669,6 +2755,37 @@ function addShifter(tilt,x,y,z){
   toe.rotation.z=Math.PI/2;
   return pivot;
 }
+/* ---------- working mirrors: one cube camera feeds every mirror glass.
+   Refreshed on a quality-tier cadence (the bike itself is hidden for the
+   capture, so you see the road, traffic and sky behind you). ---------- */
+var mirrorRT=new THREE.WebGLCubeRenderTarget(
+  (typeof isMobile!=='undefined'&&isMobile)||isSoftwareGL?128:224,
+  {generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
+var mirrorCam=new THREE.CubeCamera(0.4,460,mirrorRT);
+scene.add(mirrorCam);
+var mirrorMat=new THREE.MeshStandardMaterial({color:0xf2f8fc,metalness:1,
+  roughness:0.06,envMap:mirrorRT.texture,envMapIntensity:1.9,
+  emissive:new THREE.Color(0x16222e),emissiveIntensity:0.55});
+var mirrorFrame=0;
+function updateMirrors(){
+  if(typeof bikeObj==='undefined'||!bikeObj||!bikeObj.mirrors||!bikeObj.mirrors.length)return;
+  if(state==='plane')return;
+  if(state==='foot'){
+    var dx=playerPos.x-bikePos.x,dz=playerPos.z-bikePos.z;
+    if(dx*dx+dz*dz>225)return;
+  }
+  var every=isSoftwareGL?36:(tierName==='ultra'?3:(tierName==='balanced'?4:
+    (tierName==='mobile'?7:12)));
+  if((mirrorFrame++%every)!==0)return;
+  var p=new THREE.Vector3(),q=new THREE.Vector3();
+  bikeObj.mirrors[0].getWorldPosition(p);
+  if(bikeObj.mirrors[1]){bikeObj.mirrors[1].getWorldPosition(q);p.add(q).multiplyScalar(0.5);}
+  mirrorCam.position.copy(p);
+  var wasVisible=bikeObj.root.visible;
+  bikeObj.root.visible=false;
+  mirrorCam.update(renderer,scene);
+  bikeObj.root.visible=wasVisible;
+}
 function buildRonin(cfg){
   var root=new THREE.Group(),tilt=new THREE.Group();root.add(tilt);
   var paint=new THREE.MeshPhysicalMaterial({color:PAINTS[cfg.paint].hex,roughness:0.32,metalness:0.25,
@@ -2699,6 +2816,7 @@ function buildRonin(cfg){
   fender.rotation.z=0;fender.rotateX(0);
   fender.geometry.rotateZ(0);
   /* handlebar */
+  var roninMirrors=[];
   var barPts=[V3(-gripX,barY-0.99,barZ-0.50),V3(-gripX*0.55,barY-0.965,barZ-0.50),
               V3(0,barY-0.99,barZ-0.515),V3(gripX*0.55,barY-0.965,barZ-0.50),V3(gripX,barY-0.99,barZ-0.50)];
   tube(fork,barPts,0.016,blackMetal,28);
@@ -2710,26 +2828,39 @@ function buildRonin(cfg){
     mesh(rbox(0.07,0.055,0.06,0.015),darkPlastic,s*(gripX-0.055),barY-0.975,barZ-0.50,fork);
     var lever=mesh(new THREE.BoxGeometry(0.15,0.012,0.03),brushed,s*(gripX-0.02),barY-1.005,barZ-0.435,fork);
     lever.rotation.y=s*0.25;
-    strut(fork,V3(s*(gripX-0.09),barY-0.96,barZ-0.50),V3(s*(gripX-0.03),barY-0.80,barZ-0.53),0.009,blackMetal,8);
-    var mirror=mesh(new THREE.CylinderGeometry(0.05,0.05,0.02,20),blackMetal,
-      s*(gripX-0.02),barY-0.775,barZ-0.535,fork);
+    strut(fork,V3(s*(gripX-0.09),barY-0.96,barZ-0.50),V3(s*(gripX-0.01),barY-0.79,barZ-0.53),0.009,blackMetal,8);
+    var mirror=mesh(new THREE.CylinderGeometry(0.064,0.064,0.024,24),blackMetal,
+      s*(gripX-0.005),barY-0.762,barZ-0.535,fork);
     mirror.rotation.x=Math.PI/2.35;
-    var mglass=mesh(new THREE.CircleGeometry(0.043,20),
-      std(0xaec6d4,0.12,0.55,{emissive:new THREE.Color(0x33424e),emissiveIntensity:0.55}),
-      s*(gripX-0.02),barY-0.768,barZ-0.547,fork);
+    var mrim=mesh(new THREE.TorusGeometry(0.06,0.007,8,28),MAT.chrome,
+      s*(gripX-0.005),barY-0.755,barZ-0.548,fork);
+    mrim.rotation.x=Math.PI/2.35-Math.PI/2;
+    var mglass=mesh(new THREE.CircleGeometry(0.057,24),mirrorMat,
+      s*(gripX-0.005),barY-0.755,barZ-0.549,fork);
     mglass.rotation.x=Math.PI/2.35+Math.PI;mglass.castShadow=false;
+    roninMirrors.push(mglass);
   });
-  /* offset digital console (Ronin signature) */
-  var consoleCanvas=document.createElement('canvas');consoleCanvas.width=256;consoleCanvas.height=168;
+  /* offset digital console (Ronin signature): asymmetric, right of centre,
+     tilted up at the rider like the real bike */
+  var consoleCanvas=document.createElement('canvas');consoleCanvas.width=512;consoleCanvas.height=336;
   var consoleTex=new THREE.CanvasTexture(consoleCanvas);consoleTex.colorSpace=THREE.SRGBColorSpace;
+  consoleTex.anisotropy=4;
   var consoleGroup=new THREE.Group();
-  consoleGroup.position.set(0.115,barY-0.925,barZ-0.50);consoleGroup.rotation.x=0.62;fork.add(consoleGroup);
-  mesh(rbox(0.145,0.10,0.028,0.012),darkPlastic,0,0,0,consoleGroup);
-  var screen=mesh(new THREE.PlaneGeometry(0.132,0.088),
-    new THREE.MeshBasicMaterial({map:consoleTex}),0,0,-0.016,consoleGroup);
+  consoleGroup.position.set(-0.132,barY-0.915,barZ-0.495);
+  consoleGroup.rotation.x=0.58;consoleGroup.rotation.y=0.10;fork.add(consoleGroup);
+  mesh(rbox(0.172,0.118,0.03,0.014),darkPlastic,0,0,0,consoleGroup);
+  mesh(rbox(0.16,0.106,0.006,0.008),std(0x0c0e11,0.4,0.4),0,0,-0.014,consoleGroup);
+  var screen=mesh(new THREE.PlaneGeometry(0.152,0.1),
+    new THREE.MeshBasicMaterial({map:consoleTex}),0,0,-0.018,consoleGroup);
   screen.rotation.y=Math.PI;
   screen.castShadow=false;
-  strut(fork,V3(0.05,barY-0.99,barZ-0.51),V3(0.115,barY-0.945,barZ-0.50),0.012,blackMetal,8);
+  var glass=mesh(new THREE.PlaneGeometry(0.152,0.1),
+    new THREE.MeshPhysicalMaterial({color:0xbfd4e2,roughness:0.06,metalness:0,
+      transparent:true,opacity:0.10}),0,0,-0.0195,consoleGroup);
+  glass.rotation.y=Math.PI;glass.castShadow=false;
+  strut(fork,V3(-0.045,barY-0.99,barZ-0.51),V3(-0.125,barY-0.94,barZ-0.50),0.012,blackMetal,8);
+  mesh(new THREE.CylinderGeometry(0.016,0.016,0.03,12),blackMetal,
+    -0.125,barY-0.94,barZ-0.50,fork).rotation.z=Math.PI/2;
   /* headlamp */
   var lampGroup=new THREE.Group();lampGroup.position.set(0,-0.10,0.16);fork.add(lampGroup);
   var bucket=mesh(new THREE.CylinderGeometry(0.105,0.09,0.13,24),blackMetal,0,0,0,lampGroup);
@@ -2872,7 +3003,7 @@ function buildRonin(cfg){
   headSpot.target.position.set(0,0.25,26);tilt.add(headSpot.target);
   return {root:root,tilt:tilt,fork:fork,frontWheel:frontWheel,rearWheel:rearWheel,stand:stand,
     lensMat:lensMat,drlMat:drlMat,tailMat:tailMat,flame:flame,headSpot:headSpot,
-    consoleCanvas:consoleCanvas,consoleTex:consoleTex,displayName:'RONIN',wheelR:0.335,
+    consoleCanvas:consoleCanvas,consoleTex:consoleTex,displayName:'RONIN',wheelR:0.335,mirrors:roninMirrors,
     shifter:addShifter(tilt,-0.20,0.335,-0.04),eye:[1.46,-0.38,-0.10],
     ergo:{hip:[1.00,-0.42],shoulder:[1.48,-0.28],head:[1.71,-0.20],
       elbow:[0.34,1.22,-0.16],knee:[0.27,0.66,-0.02],foot:[0.24,0.37,-0.07],bootTilt:0},
@@ -2916,6 +3047,18 @@ function buildH2R(cfg){
     lever.rotation.y=sd*0.3;
   });
   var cons=addConsole(fork,0,0.10,-0.16,-0.55,0.185,0.12);
+  /* aero mirrors on fairing stalks (working glass, like the others) */
+  var h2rMirrors=[];
+  [-1,1].forEach(function(sd){
+    strut(tilt,V3(sd*0.19,1.06,0.52),V3(sd*0.34,1.16,0.44),0.011,carbon,8);
+    var housing=mesh(rbox(0.15,0.075,0.03,0.02),carbon,sd*0.385,1.175,0.425,tilt);
+    housing.rotation.y=sd*0.32;housing.rotation.z=sd*0.10;
+    var mglass=mesh(new THREE.PlaneGeometry(0.132,0.06),mirrorMat,
+      sd*0.385-Math.sin(sd*0.32)*0.017,1.175,0.425-Math.cos(sd*0.32)*0.017,tilt);
+    mglass.rotation.y=Math.PI+sd*0.32;mglass.rotation.z=sd*0.10;
+    mglass.castShadow=false;
+    h2rMirrors.push(mglass);
+  });
   /* main fairing: blank-nosed, supercharger snout, winglets */
   var fairing=profileMesh([[0.92,0.66],[0.86,0.88],[0.64,1.05],[0.38,1.11],[0.14,1.03],
     [-0.02,0.84],[0.10,0.62],[0.42,0.50],[0.74,0.52]],0.27,paint,0.035);
@@ -2987,7 +3130,7 @@ function buildH2R(cfg){
   return {root:root,tilt:tilt,fork:fork,frontWheel:frontWheel,rearWheel:rearWheel,
     stand:addStand(tilt,-0.15,0.36,-0.20),lensMat:lensMat,drlMat:drlMat,tailMat:tailMat,
     flame:addFlame(tilt,V3(0.25,0.53,-0.87)),headSpot:addHeadSpot(tilt,0.85,0.85),
-    consoleCanvas:cons.canvas,consoleTex:cons.tex,displayName:'H2R',wheelR:0.34,
+    consoleCanvas:cons.canvas,consoleTex:cons.tex,displayName:'H2R',wheelR:0.34,mirrors:h2rMirrors,
     shifter:addShifter(tilt,-0.20,0.44,-0.28),eye:[1.42,-0.18,-0.18],
     ergo:{hip:[1.05,-0.44],shoulder:[1.17,0.04],head:[1.31,0.17],
       elbow:[0.37,0.94,0.08],knee:[0.27,0.64,-0.04],foot:[0.24,0.47,-0.31],bootTilt:-0.5},
@@ -3017,6 +3160,7 @@ function buildTiger(cfg){
   var hugger=mesh(new THREE.TorusGeometry(0.42,0.04,8,22,1.5),darkPlastic,0,-0.795,0.25,fork);
   hugger.rotation.y=Math.PI/2;hugger.scale.set(1.8,1,1);
   /* wide bars + hand guards + mirrors */
+  var tigerMirrors=[];
   var barPts=[V3(-gripX,gripY-1.16,gripZ-0.56),V3(-gripX*0.5,gripY-1.12,gripZ-0.56),
               V3(0,gripY-1.15,gripZ-0.575),V3(gripX*0.5,gripY-1.12,gripZ-0.56),V3(gripX,gripY-1.16,gripZ-0.56)];
   tube(fork,barPts,0.016,brushed,28);
@@ -3026,12 +3170,12 @@ function buildTiger(cfg){
     var guard=mesh(rbox(0.20,0.13,0.03,0.02),darkPlastic,sd*(gripX+0.03),gripY-1.13,gripZ-0.44,fork);
     guard.rotation.y=sd*0.35;
     strut(fork,V3(sd*(gripX-0.10),gripY-1.12,gripZ-0.56),V3(sd*(gripX-0.04),gripY-0.94,gripZ-0.60),0.009,blackMetal,8);
-    var mirror=mesh(rbox(0.13,0.085,0.025,0.015),blackMetal,sd*(gripX-0.02),gripY-0.90,gripZ-0.605,fork);
+    var mirror=mesh(rbox(0.145,0.095,0.028,0.016),blackMetal,sd*(gripX-0.02),gripY-0.90,gripZ-0.605,fork);
     mirror.rotation.y=sd*0.2;
-    var mglass=mesh(new THREE.PlaneGeometry(0.11,0.068),
-      std(0xaec6d4,0.12,0.55,{emissive:new THREE.Color(0x33424e),emissiveIntensity:0.55}),
-      sd*(gripX-0.02),gripY-0.90,gripZ-0.62,fork);
+    var mglass=mesh(new THREE.PlaneGeometry(0.128,0.08),mirrorMat,
+      sd*(gripX-0.02)-Math.sin(sd*0.2)*0.016,gripY-0.90,gripZ-0.605-Math.cos(sd*0.2)*0.016,fork);
     mglass.rotation.y=Math.PI+sd*0.2;mglass.castShadow=false;
+    tigerMirrors.push(mglass);
   });
   var cons=addConsole(fork,0,0.02,-0.16,-0.5,0.19,0.125);
   /* twin headlights + tall screen */
@@ -3106,7 +3250,7 @@ function buildTiger(cfg){
   return {root:root,tilt:tilt,fork:fork,frontWheel:frontWheel,rearWheel:rearWheel,
     stand:addStand(tilt,-0.16,0.42,-0.18),lensMat:lensMat,drlMat:drlMat,tailMat:tailMat,
     flame:addFlame(tilt,V3(0.25,0.735,-0.94)),headSpot:addHeadSpot(tilt,1.07,0.80),
-    consoleCanvas:cons.canvas,consoleTex:cons.tex,displayName:'TIGER 900',wheelR:0.35,
+    consoleCanvas:cons.canvas,consoleTex:cons.tex,displayName:'TIGER 900',wheelR:0.35,mirrors:tigerMirrors,
     shifter:addShifter(tilt,-0.21,0.42,-0.06),eye:[1.66,-0.36,-0.14],
     ergo:{hip:[1.08,-0.36],shoulder:[1.56,-0.24],head:[1.80,-0.17],
       elbow:[0.47,1.30,-0.04],knee:[0.29,0.74,-0.05],foot:[0.26,0.45,-0.11],bootTilt:0},
@@ -3114,29 +3258,115 @@ function buildTiger(cfg){
 }
 function drawConsole(bike,speedKmh,gear,rpmFrac,engineOn,boost){
   var g=bike.consoleCanvas.getContext('2d');
-  g.fillStyle=engineOn?'#0b141c':'#05080b';g.fillRect(0,0,256,168);
+  var W=512,H=336;
+  var bg=g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,engineOn?'#101c28':'#070b10');
+  bg.addColorStop(1,engineOn?'#070d14':'#04070a');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(160,200,230,.22)';g.lineWidth=2;
+  g.strokeRect(5,5,W-10,H-10);
+  var brand=bike.displayName||'RONIN';
+  g.textAlign='center';g.textBaseline='middle';
   if(!engineOn){
-    g.fillStyle='#31404e';g.font='700 25px system-ui';g.textAlign='center';
-    g.fillText(bike.displayName||'RONIN',128,92);bike.consoleTex.needsUpdate=true;return;
+    g.fillStyle='#3d5266';g.font='800 54px system-ui,sans-serif';
+    g.fillText(brand,W/2,H/2-22);
+    g.fillStyle='#2a3a48';g.font='700 25px system-ui,sans-serif';
+    g.fillText('IGNITION · I',W/2,H/2+34);
+    /* faint tell-tales */
+    g.fillStyle='#1d2c3a';
+    [150,206,262,318,374].forEach(function(x){
+      g.beginPath();g.arc(x,52,13,0,7);g.fill();
+    });
+    bike.consoleTex.needsUpdate=true;return;
   }
-  g.strokeStyle='#ffb35c';g.lineWidth=9;g.beginPath();
-  g.arc(88,92,62,Math.PI*0.85,Math.PI*0.85+Math.PI*1.3*rpmFrac);g.stroke();
-  g.strokeStyle='rgba(245,239,228,.18)';g.beginPath();
-  g.arc(88,92,62,Math.PI*0.85+Math.PI*1.3*rpmFrac,Math.PI*2.15);g.stroke();
-  g.fillStyle='#f5efe4';g.textAlign='center';
-  g.font='800 52px system-ui';g.fillText(String(Math.round(speedKmh)),88,104);
-  g.font='700 17px system-ui';g.fillStyle='#9fb4c4';g.fillText('km/h',88,130);
-  if(typeof shiftFlash!=='undefined'&&shiftFlash>0.35){
-    g.fillStyle='rgba(255,179,92,'+(0.35+shiftFlash*0.4)+')';
-    g.beginPath();g.arc(198,84,40,0,7);g.fill();
+  /* header: brand, clock, tell-tales */
+  g.textAlign='left';g.fillStyle='#cfe3f2';
+  g.font='800 30px system-ui,sans-serif';
+  g.fillText(brand,26,38);
+  var now=new Date();
+  var clock=('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+  g.textAlign='right';g.fillStyle='#8fb4cc';g.font='700 30px system-ui,sans-serif';
+  g.fillText(clock,W-26,38);
+  var fuel=(typeof OW!=='undefined')?OW.fuel:100;
+  var lamps=[
+    {on:gear==='N',color:'#37d67a',txt:'N'},
+    {on:fuel<18,color:'#ffb35c',txt:'⛽'},
+    {on:typeof OW!=='undefined'&&OW.cat,color:'#ff9ec4',txt:'🐱'},
+    {on:typeof OW!=='undefined'&&OW.rain>0.3,color:'#7ec8ff',txt:'🌧'}
+  ];
+  lamps.forEach(function(l,i){
+    var x=252+i*46;
+    g.beginPath();g.arc(x,38,17,0,7);
+    g.fillStyle=l.on?'rgba(255,255,255,.10)':'rgba(255,255,255,.03)';g.fill();
+    g.globalAlpha=l.on?1:0.22;
+    g.fillStyle=l.color;g.font='800 20px system-ui,sans-serif';g.textAlign='center';
+    g.fillText(l.txt,x,39);
+    g.globalAlpha=1;
+  });
+  /* segmented RPM arc */
+  var cx=182,cy=208,r=126,start=Math.PI*0.85,sweep=Math.PI*1.3;
+  var segs=28;
+  for(var i=0;i<segs;i++){
+    var f0=i/segs,f1=(i+0.72)/segs;
+    var lit=rpmFrac>=f0;
+    g.strokeStyle=!lit?'rgba(190,215,235,.13)':
+      (f0>0.82?'#ff5f4c':(f0>0.62?'#ffb35c':'#57d9a3'));
+    g.lineWidth=17;g.lineCap='butt';
+    g.beginPath();g.arc(cx,cy,r,start+sweep*f0,start+sweep*f1);g.stroke();
   }
-  g.fillStyle='#ffb35c';g.font='800 58px system-ui';g.fillText(gear,198,102);
-  g.font='700 16px system-ui';g.fillStyle='#9fb4c4';g.fillText('GEAR',198,130);
-  g.fillStyle='rgba(245,239,228,.16)';g.fillRect(168,26,66,9);
-  g.fillStyle='#7ec8ff';g.fillRect(168,26,66*clamp(boost,0,1),9);
-  g.fillStyle='#9fb4c4';g.font='700 14px system-ui';g.fillText('BOOST',201,20);
+  g.fillStyle='#7e9ab2';g.font='700 19px system-ui,sans-serif';g.textAlign='center';
+  g.fillText('RPM ×1000',cx,cy-72);
+  /* speed, big and clear */
+  g.fillStyle='#ffffff';g.font='800 124px system-ui,sans-serif';
+  g.fillText(String(Math.round(speedKmh)),cx,cy+6);
+  g.fillStyle='#8fb4cc';g.font='700 27px system-ui,sans-serif';
+  g.fillText('km/h',cx,cy+72);
+  /* gear box */
+  var gx=368,gy=92,gw=118,gh=118;
+  if(typeof shiftFlash!=='undefined'&&shiftFlash>0.3){
+    g.fillStyle='rgba(255,179,92,'+(0.25+shiftFlash*0.45)+')';
+    g.beginPath();
+    if(g.roundRect)g.roundRect(gx,gy,gw,gh,16);else g.rect(gx,gy,gw,gh);
+    g.fill();
+  }
+  g.strokeStyle='rgba(255,179,92,.65)';g.lineWidth=3;
+  g.beginPath();
+  if(g.roundRect)g.roundRect(gx,gy,gw,gh,16);else g.rect(gx,gy,gw,gh);
+  g.stroke();
+  g.fillStyle='#ffb35c';g.font='800 92px system-ui,sans-serif';
+  g.fillText(gear,gx+gw/2,gy+gh/2+4);
+  g.fillStyle='#8fb4cc';g.font='700 20px system-ui,sans-serif';
+  g.fillText('GEAR',gx+gw/2,gy-20);
+  /* boost bar */
+  g.textAlign='left';g.fillStyle='#8fb4cc';g.font='700 19px system-ui,sans-serif';
+  g.fillText('BOOST',gx,gy+gh+30);
+  g.fillStyle='rgba(245,239,228,.14)';g.fillRect(gx,gy+gh+44,gw,13);
+  var bgrad=g.createLinearGradient(gx,0,gx+gw,0);
+  bgrad.addColorStop(0,'#2f9ec9');bgrad.addColorStop(1,'#7ee2ff');
+  g.fillStyle=bgrad;g.fillRect(gx,gy+gh+44,gw*clamp(boost,0,1),13);
+  /* fuel segments */
+  g.fillStyle='#8fb4cc';g.fillText('FUEL',gx,gy+gh+86);
+  for(var s=0;s<6;s++){
+    var on=fuel>(s*100/6);
+    g.fillStyle=on?(fuel<18?'#ff8a5c':'#57d9a3'):'rgba(245,239,228,.14)';
+    g.fillRect(gx+s*(gw/6),gy+gh+100,gw/6-4,13);
+  }
+  /* footer: trip + mode */
+  g.textAlign='left';g.fillStyle='#8fb4cc';g.font='700 22px system-ui,sans-serif';
+  var trip=(typeof stats!=='undefined'&&stats)?(stats.dist/1000).toFixed(1):'0.0';
+  g.fillText('TRIP '+trip+' km',26,H-30);
+  g.textAlign='right';
+  g.fillText(typeof OW!=='undefined'&&OW.rain>0.3?'RAIN MODE':
+    (typeof OW!=='undefined'&&OW.fogAmt>0.4?'FOG MODE':'SUNDAY MODE'),W-26,H-30);
+  /* glass sheen */
+  var sheen=g.createLinearGradient(0,0,W,H);
+  sheen.addColorStop(0,'rgba(255,255,255,.09)');
+  sheen.addColorStop(0.35,'rgba(255,255,255,0)');
+  sheen.addColorStop(1,'rgba(255,255,255,.04)');
+  g.fillStyle=sheen;g.fillRect(0,0,W,H);
   bike.consoleTex.needsUpdate=true;
 }
+
 /* ============================================================ human character
    Procedural but proportioned like a person (~7.4 heads): tapered limbs with
    muscle bulge, lathe torso with waist/chest, fabric/denim weave textures,
@@ -3703,9 +3933,8 @@ function enhanceBike(bike,kind){
       V3(0.16,0.97,-1.0),V3(0.14,0.88,-0.86)],0.018,blackMetal,20);
     mesh(rbox(0.03,0.11,0.52,0.02),std(0x22252b,0.72,0.2),-0.135,0.42,-0.48,tilt);
   }else if(kind==='h2r'){
-    /* mirror block-offs, tank grips, cowl vents */
+    /* tank grips, cowl vents */
     [-1,1].forEach(function(sd){
-      mesh(rbox(0.09,0.025,0.06,0.01),std(0x15171b,0.42,0.55),sd*0.20,1.10,0.50,tilt);
       var gripPad=mesh(rbox(0.02,0.16,0.34,0.008),rubber,sd*0.185,0.92,-0.08,tilt);
       gripPad.rotation.x=0.15;
       for(var vt=0;vt<3;vt++)
@@ -3768,7 +3997,7 @@ var reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:
    save); every read/write is guarded so a blocked store just means
    session-only progress, never a crash. */
 var OW={coins:200,fuel:100,debt:0,rescue:null,owned:{ronin:true},upgrades:{},furniture:{},garageDeco:{},
-  photoSpots:{},missionsDone:0,weather:'auto',rain:0,wet:0,fogAmt:0,pillion:false,
+  photoSpots:{},missionsDone:0,weather:'auto',rain:0,wet:0,fogAmt:0,pillion:false,cat:false,
   photo:false,photoFilter:0,photoFrame:false,photoDist:7,objective:null,interact:null,
   daily:null,baseFogNear:340,baseFogFar:1900,voice:{on:false,muted:false,stream:null,
   call:null,audio:null,remoteId:''}};
@@ -3778,7 +4007,7 @@ function owSave(){
     localStorage.setItem(OW_SAVE_KEY,JSON.stringify({
       coins:OW.coins,fuel:Math.round(OW.fuel),debt:OW.debt,owned:OW.owned,upgrades:OW.upgrades,
       furniture:OW.furniture,garageDeco:OW.garageDeco,photoSpots:OW.photoSpots,
-      missionsDone:OW.missionsDone,weather:OW.weather,pillion:OW.pillion,
+      missionsDone:OW.missionsDone,weather:OW.weather,pillion:OW.pillion,cat:OW.cat,
       daily:OW.daily,cfg:CFG}));
   }catch(e){}
 }
@@ -3799,6 +4028,7 @@ function owLoad(){
     OW.missionsDone=Math.round(num(d.missionsDone,0,0,99999));
     if(['auto','clear','rain','fog'].indexOf(d.weather)>=0)OW.weather=d.weather;
     OW.pillion=!!d.pillion;
+    OW.cat=!!d.cat;
     if(d.daily&&typeof d.daily==='object'&&typeof d.daily.key==='string'&&
        Array.isArray(d.daily.tasks))OW.daily=d.daily;
     var c=bag(d.cfg);
@@ -3875,6 +4105,7 @@ function rebuildBike(){
   if(isSoftwareGL)softenMaterials(bikeObj.root);
   riderObj.group.visible=(state==='garage'||state==='bike');
   if(typeof owAttachPillion==='function')owAttachPillion();
+  if(typeof owAttachCat==='function')owAttachCat();
   var cockpit=(state==='bike'&&camMode===0);
   riderObj.torso.visible=riderObj.stripe.visible=riderObj.head.visible=!cockpit;
   drawConsole(bikeObj,0,'N',0,engineOn,boost);
@@ -4418,7 +4649,7 @@ function renderCustomUI(){
           chime();
         }else{
           showToast('Not enough coins','The '+BIKES[v].short+' costs '+BIKES[v].price+' coins, you have '+OW.coins+
-            '. Missions and daily tasks (M) pay well.',4600);
+            '. Missions and daily tasks (N) pay well.',4600);
           renderCustomUI();return;
         }
       }
@@ -4554,8 +4785,8 @@ function updateEngineAudio(){
 /* ============================================================ time of day */
 var PALETTES=[
   {name:'Morning',sunDir:V3(0.72,0.52,-0.28),sun:0xfff1d6,sunI:3.1,hemiSky:0xbcd8ff,hemiGnd:0x5c7350,hemiI:0.75,
-   fog:0xcfe0ea,fogNear:340,fogFar:1900,skyTop:0x3a74c4,skyHor:0xe9dcbc,skyBot:0xdfe8ec,
-   exposure:1.06,dark:0,fillI:0.32},
+   fog:0xd4e2ea,fogNear:340,fogFar:1900,skyTop:0x4d80b4,skyHor:0xe6dcc4,skyBot:0xdfe8ec,
+   exposure:1.03,dark:0,fillI:0.32},
   {name:'Golden hour',sunDir:V3(-0.78,0.30,0.34),sun:0xffb066,sunI:2.9,hemiSky:0xf2c9a0,hemiGnd:0x5a5a42,hemiI:0.55,
    fog:0xf0c294,fogNear:300,fogFar:1650,skyTop:0x4a5fa5,skyHor:0xff9e57,skyBot:0xe8c9a8,
    exposure:1.1,dark:0.25,fillI:0.2},
@@ -4642,9 +4873,24 @@ window.addEventListener('keydown',function(e){
   if(e.code==='KeyF'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();toggleFullscreen();return;}
   if(e.code==='Escape'||e.code==='KeyP'){
     if(OW.photo){owExitPhoto();return;}
+    if(owDialogue.npc){owCloseDialogue();return;}
+    if(bigMapOpen){closeBigMap();return;}
     if(!$('board-wrap').classList.contains('hidden')){owCloseBoard();return;}
     if(exited){exited=false;$('exit-wrap').classList.add('hidden');}
     else if(paused)closeSettings();else openSettings();
+    return;
+  }
+  if(owDialogue.npc&&/^Digit[1-9]$/.test(e.code)){
+    owChooseDialogue(parseInt(e.code.slice(5),10)-1);return;
+  }
+  if(e.code==='KeyK'&&!exited&&!owDialogue.npc){owToggleCat();return;}
+  /* M = big map, N = missions board (both toggle, work while paused) */
+  if(e.code==='KeyM'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleBigMap();return;}
+  if(e.code==='KeyN'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    if(!$('board-wrap').classList.contains('hidden'))owCloseBoard();
+    else if(bigMapOpen){
+      $('bigmap-wrap').classList.add('hidden');bigMapOpen=false;owOpenBoard();
+    }else if(!paused&&!exited&&state!=='garage')owOpenBoard();
     return;
   }
   if(paused||exited)return;
@@ -4656,7 +4902,6 @@ window.addEventListener('keydown',function(e){
   if(e.code==='KeyI')toggleIgnition();
   if(e.code==='KeyC')cycleCamera();
   if(e.code==='KeyT')cycleTime();
-  if(e.code==='KeyM')owOpenBoard();
   if(e.code==='KeyV')owTogglePhoto();
   if(e.code==='KeyG')owDoInteract();
   if(e.code==='KeyB')owTogglePillion();
@@ -4980,6 +5225,8 @@ function syncSettingsUI(){
   if(wBtn)wBtn.textContent=OW.weather==='auto'?'Auto':(OW.weather==='rain'?'Monsoon':(OW.weather==='fog'?'Ghat fog':'Clear'));
   var pBtn=$('set-pillion');
   if(pBtn)pBtn.textContent=OW.pillion?'On':'Off';
+  var cBtn=$('set-cat');
+  if(cBtn)cBtn.textContent=OW.cat?'Billi 🐱':'Off';
   $('set-time').textContent=timeMode<0?'Auto':PALETTES[timeMode].name;
   $('set-quality').textContent=qualityMode==='auto'?('Auto · '+TIER.label):TIER.label;
   $('set-quality-sub').textContent=qualityMode==='auto'
@@ -5138,7 +5385,7 @@ function changeBike(v){
       showToast(BIKES[v].name+' is yours','Bought with mission coins, delivered on the spot.',4200);
     }else{
       showToast('Not enough coins','The '+BIKES[v].short+' costs '+BIKES[v].price+' coins, you have '+OW.coins+
-        '. Missions and daily tasks (M) pay well.',4600);
+        '. Missions and daily tasks (N) pay well.',4600);
       syncSettingsUI();return;
     }
   }
@@ -6208,134 +6455,372 @@ function nextStop(){
   for(var i=0;i<STOPS.length;i++)if(!STOPS[i].done)return STOPS[i];
   return null;
 }
-var mapBaseEarth=null,mapBaseMoon=null;
-function buildMapBase(moon,W,H){
+/* ============================================================ maps
+   One renderer for the corner minimap and the big map (M / tap minimap):
+   roads, sea, beach, snow, lake, airport and every place pinned —
+   beach house, camp, portal, petrol, chai, garage, photo spots,
+   route stops, mission objective, friend, plane and a rider marker
+   you cannot miss. detail=true is the big map (labels + legend data). */
+var mapBases={};
+function mapProj(W,H,detail){
+  var s=detail?0.94:0.87;
+  return {
+    x:function(x){return (0.5+((x+430)/860-0.5)*s)*W;},
+    z:function(z){return (0.5+((z+1080)/2020-0.5)*s)*H;}
+  };
+}
+function mapSeed(n){var v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);}
+function buildMapBase(moon,W,H,detail){
   var cv=document.createElement('canvas');cv.width=W;cv.height=H;
   var g=cv.getContext('2d');
+  function label(txt,x,y,size,color,align){
+    g.font='800 '+Math.round(W*size)+'px system-ui,sans-serif';
+    g.textAlign=align||'center';g.textBaseline='middle';
+    g.lineWidth=Math.max(2,W*0.006);g.strokeStyle='rgba(8,12,16,.72)';
+    g.strokeText(txt,x,y);g.fillStyle=color;g.fillText(txt,x,y);
+  }
+  function pin(x,y,icon,color,r){
+    g.beginPath();g.arc(x,y,r,0,7);
+    g.fillStyle=color;g.fill();
+    g.lineWidth=Math.max(1.4,W*0.004);g.strokeStyle='rgba(255,255,255,.92)';g.stroke();
+    g.font=Math.round(r*1.18)+'px system-ui,sans-serif';
+    g.textAlign='center';g.textBaseline='middle';
+    g.fillText(icon,x,y+r*0.06);
+  }
   if(moon){
     var mg=g.createRadialGradient(W/2,H/2,16,W/2,H/2,W/2);
-    mg.addColorStop(0,'rgba(52,56,64,.96)');mg.addColorStop(1,'rgba(8,10,16,.98)');
+    mg.addColorStop(0,'rgba(64,68,78,.97)');mg.addColorStop(1,'rgba(8,10,16,.98)');
     g.fillStyle=mg;g.fillRect(0,0,W,H);
-    g.strokeStyle='rgba(245,239,228,.5)';g.lineWidth=W*0.018;
+    function mmx(x){return W/2+(x-MOON.x)/560*W;}
+    function mmz(z){return H/2+(z-MOON.z)/560*H;}
+    /* craters */
+    for(var ci=0;ci<46;ci++){
+      var ca=mapSeed(ci+3)*Math.PI*2,cr=Math.sqrt(mapSeed(ci+40))*MOON.r*0.92;
+      var cx=mmx(MOON.x+Math.cos(ca)*cr),cy=mmz(MOON.z+Math.sin(ca)*cr);
+      var crr=W*(0.008+mapSeed(ci+80)*0.026);
+      g.beginPath();g.arc(cx,cy,crr,0,7);
+      g.fillStyle='rgba(20,22,28,.35)';g.fill();
+      g.beginPath();g.arc(cx-crr*0.25,cy-crr*0.25,crr*0.8,Math.PI*0.9,Math.PI*1.7);
+      g.strokeStyle='rgba(245,239,228,.28)';g.lineWidth=Math.max(1,W*0.003);g.stroke();
+    }
+    g.strokeStyle='rgba(245,239,228,.55)';g.lineWidth=W*0.014;
     g.beginPath();g.arc(W/2,H/2,MOON.r/560*W,0,7);g.stroke();
-    g.fillStyle='#7ec8e8';g.beginPath();g.arc(W/2-W*0.18,H*0.15,W*0.046,0,7);g.fill();
-    g.fillStyle='#ff9ec4';g.textAlign='center';
-    g.font='800 '+Math.round(W*0.062)+'px system-ui';
-    g.fillText('I LOVE MAU',W/2,H*0.085);
+    /* ring lap route */
+    if(moonRings.length){
+      g.strokeStyle='rgba(62,200,232,.55)';g.lineWidth=Math.max(1.4,W*0.005);
+      g.setLineDash([W*0.016,W*0.012]);g.beginPath();
+      moonRings.forEach(function(r,i){
+        if(i===0)g.moveTo(mmx(r.x),mmz(r.z));else g.lineTo(mmx(r.x),mmz(r.z));
+      });
+      g.closePath();g.stroke();g.setLineDash([]);
+    }
+    /* Earth in the sky + the banner */
+    g.fillStyle='#7ec8e8';g.beginPath();g.arc(W*0.32,H*0.15,W*0.04,0,7);g.fill();
+    g.fillStyle='rgba(126,200,126,.85)';
+    g.beginPath();g.arc(W*0.308,H*0.142,W*0.018,0,7);g.fill();
+    label('I LOVE MAU',W/2,H*0.085,detail?0.052:0.062,'#ff9ec4');
+    if(detail){
+      label('THE MOON',W/2,H*0.925,0.04,'rgba(245,239,228,.85)');
+      label('Earth',W*0.32,H*0.205,0.026,'#aee8ff');
+    }
+    pin(mmx(moonPortal.x),mmz(moonPortal.z),'🌀','#1d7ea8',W*(detail?0.02:0.034));
+    if(detail)label('Portal to Earth',mmx(moonPortal.x),mmz(moonPortal.z)+W*0.042,0.027,'#aee8ff');
+    label('N ↑',W*0.5,H*0.028,detail?0.03:0.05,'rgba(245,239,228,.9)');
     return cv;
   }
-  var grad=g.createRadialGradient(W/2,H/2,20,W/2,H/2,W/2);
-  grad.addColorStop(0,'rgba(38,54,44,.92)');grad.addColorStop(1,'rgba(16,24,34,.95)');
+  var P=mapProj(W,H,detail),mx=P.x,mz=P.z;
+  /* land */
+  var grad=g.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,'#33513c');grad.addColorStop(0.55,'#2c4a38');grad.addColorStop(1,'#24382e');
   g.fillStyle=grad;g.fillRect(0,0,W,H);
-  function mx(x){return (0.5+((x+430)/860-0.5)*0.87)*W;}
-  function mz(z){return (0.5+((z+1080)/2020-0.5)*0.87)*H;}
-  g.fillStyle='rgba(38,96,128,.85)';
-  g.fillRect(0,0,mx(-318),H);
-  g.fillStyle='rgba(232,238,244,.9)';                              /* snowfield */
-  g.beginPath();g.ellipse(mx(10),mz(-990),W*0.30,H*0.085,0,0,7);g.fill();
-  g.fillStyle='rgba(224,203,156,.85)';                             /* south beach */
-  g.fillRect(mx(-318),mz(668),mx(-232)-mx(-318),mz(360)-mz(668));
-  g.fillStyle='#eaf2fa';g.textAlign='center';
-  g.font='800 '+Math.round(W*0.066)+'px system-ui';
-  g.fillText('SNOW',mx(10),mz(-1035));
-  g.fillStyle='#ffe3bd';g.textAlign='left';
-  g.fillText('BEACH HOUSE',mx(-252),mz(448));
-  g.strokeStyle='rgba(245,239,228,.35)';g.lineWidth=Math.max(1,W*0.007);
+  /* hill shading: ghat, camp hill, lighthouse headland */
+  [[150,-450,0.30],[168,-796,0.24],[-250,-150,0.20],[60,-950,0.26]].forEach(function(hb){
+    var hg=g.createRadialGradient(mx(hb[0]),mz(hb[1]),4,mx(hb[0]),mz(hb[1]),W*hb[2]);
+    hg.addColorStop(0,'rgba(146,118,74,.24)');hg.addColorStop(1,'rgba(146,118,74,0)');
+    g.fillStyle=hg;g.fillRect(0,0,W,H);
+  });
+  /* snowfield */
+  var sg=g.createRadialGradient(mx(10),mz(-990),4,mx(10),mz(-990),W*0.34);
+  sg.addColorStop(0,'rgba(240,246,252,.96)');sg.addColorStop(0.75,'rgba(226,236,246,.88)');
+  sg.addColorStop(1,'rgba(226,236,246,0)');
+  g.fillStyle=sg;
+  g.beginPath();g.ellipse(mx(10),mz(-990),W*0.34,H*0.105,0,0,7);g.fill();
+  /* sea + shoreline */
+  var sea=g.createLinearGradient(0,0,mx(-318),0);
+  sea.addColorStop(0,'#14425f');sea.addColorStop(1,'#2a7ba8');
+  g.fillStyle=sea;g.fillRect(0,0,mx(-318),H);
+  g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=Math.max(1.2,W*0.004);
+  g.beginPath();g.moveTo(mx(-318),0);g.lineTo(mx(-318),H);g.stroke();
+  /* south beach sand */
+  g.fillStyle='rgba(232,210,160,.92)';
+  g.fillRect(mx(-318),mz(668),mx(-228)-mx(-318),mz(352)-mz(668));
+  /* Khadakwasla lake */
+  g.fillStyle='#2f7fb8';
+  g.beginPath();g.ellipse(mx(OW_LAKE.x),mz(OW_LAKE.z),W*0.052,H*0.03,0.3,0,7);g.fill();
+  g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=Math.max(1,W*0.003);g.stroke();
+  /* town streets */
+  g.lineCap='round';
+  g.strokeStyle='rgba(18,22,28,.65)';g.lineWidth=Math.max(2,W*0.013);
   townStreets.forEach(function(st){
     g.beginPath();g.moveTo(mx(st.x1),mz(st.z1));g.lineTo(mx(st.x2),mz(st.z2));g.stroke();
   });
-  g.strokeStyle='#f2e3c2';g.lineWidth=W*0.016;g.lineJoin='round';g.beginPath();
-  for(var i=0;i<roadSamples.length;i+=8){
-    var x=mx(roadSamples[i].x),y=mz(roadSamples[i].z);
-    if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+  g.strokeStyle='rgba(240,232,214,.55)';g.lineWidth=Math.max(1.2,W*0.0075);
+  townStreets.forEach(function(st){
+    g.beginPath();g.moveTo(mx(st.x1),mz(st.z1));g.lineTo(mx(st.x2),mz(st.z2));g.stroke();
+  });
+  /* main road: casing, tarmac, centre dashes */
+  function roadPath(){
+    g.beginPath();
+    for(var i=0;i<roadSamples.length;i+=6){
+      var x=mx(roadSamples[i].x),y=mz(roadSamples[i].z);
+      if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+    }
   }
-  g.stroke();
-  g.fillStyle='#ffcf99';g.beginPath();g.arc(mx(GARAGE.x),mz(GARAGE.z),W*0.018,0,7);g.fill();
-  /* Sunday Airport: runway, apron, access road, label */
-  g.strokeStyle='rgba(245,239,228,.4)';g.lineWidth=Math.max(1,W*0.008);
-  g.beginPath();g.moveTo(mx(268),mz(688));g.lineTo(mx(300),mz(688));g.stroke();
-  g.fillStyle='rgba(190,196,204,.85)';
+  g.lineJoin='round';
+  g.strokeStyle='#1d2129';g.lineWidth=W*(detail?0.022:0.03);roadPath();g.stroke();
+  g.strokeStyle='#f2e3c2';g.lineWidth=W*(detail?0.0145:0.019);roadPath();g.stroke();
+  if(detail){
+    g.strokeStyle='rgba(150,84,40,.5)';g.lineWidth=Math.max(1,W*0.0035);
+    g.setLineDash([W*0.014,W*0.011]);roadPath();g.stroke();g.setLineDash([]);
+  }
+  /* Sunday Airport: access road, apron, runway */
+  g.strokeStyle='#1d2129';g.lineWidth=W*0.016;
+  g.beginPath();g.moveTo(mx(252),mz(688));g.lineTo(mx(302),mz(688));g.stroke();
+  g.strokeStyle='#f2e3c2';g.lineWidth=W*0.009;
+  g.beginPath();g.moveTo(mx(252),mz(688));g.lineTo(mx(302),mz(688));g.stroke();
+  g.fillStyle='rgba(190,196,204,.9)';
   g.fillRect(mx(282),mz(590),mx(318)-mx(282),mz(764)-mz(590));
   g.fillStyle='#e8ecf2';
-  g.fillRect(mx(326),mz(466),mx(354)-mx(326),mz(814)-mz(466));
+  g.fillRect(mx(324),mz(464),mx(356)-mx(324),mz(816)-mz(464));
   g.fillStyle='#31353c';
-  g.fillRect(mx(329),mz(470),mx(351)-mx(329),mz(810)-mz(470));
-  g.strokeStyle='#f2c14e';g.lineWidth=Math.max(1,W*0.006);
-  g.setLineDash([W*0.02,W*0.016]);
+  g.fillRect(mx(328),mz(468),mx(352)-mx(328),mz(812)-mz(468));
+  g.strokeStyle='#f2c14e';g.lineWidth=Math.max(1,W*0.005);
+  g.setLineDash([W*0.018,W*0.014]);
   g.beginPath();g.moveTo(mx(340),mz(476));g.lineTo(mx(340),mz(804));g.stroke();
   g.setLineDash([]);
-  g.fillStyle='#aee8ff';g.textAlign='right';
-  g.font='800 '+Math.round(W*0.078)+'px system-ui';
-  g.fillText('✈ AIRPORT',mx(322),mz(566));
-  g.fillStyle='rgba(174,232,255,.9)';
-  g.beginPath();g.arc(mx(earthPortal.x),mz(earthPortal.z),W*0.014,0,7);g.fill();
-  /* Pune corner: town, lake */
-  g.fillStyle='rgba(64,140,190,.8)';
-  g.beginPath();g.ellipse(mx(215),mz(470),W*0.045,H*0.026,0,0,7);g.fill();
-  g.fillStyle='#ffe3bd';g.textAlign='center';
-  g.font='800 '+Math.round(W*0.058)+'px system-ui';
-  g.fillText('PUNE',mx(96),mz(812));
-  g.font='700 '+Math.round(W*0.044)+'px system-ui';
-  g.fillStyle='#aee8ff';
-  g.fillText('KHADAKWASLA',mx(215),mz(424));
+  /* area labels */
+  if(detail){
+    g.save();g.translate(W*0.045,H*0.5);g.rotate(-Math.PI/2);
+    label('A R A B I A N   S E A',0,0,0.026,'rgba(190,228,250,.85)');
+    g.restore();
+    label('SOUTH BEACH',mx(-272),mz(642),0.024,'#7a5a28');
+    label('KHADAKWASLA LAKE',mx(OW_LAKE.x),mz(OW_LAKE.z)-H*0.038,0.024,'#aee8ff');
+    label('PUNE',mx(36),mz(742),0.042,'#ffe3bd');
+    label('SINHAGAD ROAD',mx(36),mz(774),0.021,'rgba(255,227,189,.8)');
+  }else{
+    label('PUNE',mx(96),mz(724),0.055,'#ffe3bd');
+    label('SNOW',mx(-140),mz(-952),0.055,'#eaf2fa');
+  }
+  /* place pins (+ labels on the big map) */
+  var pr=W*(detail?0.0165:0.03);
+  pin(mx(BEACH_HOUSE.x),mz(BEACH_HOUSE.z),'🏠','#c96a1e',pr);
+  pin(mx(CAMP.x),mz(CAMP.z),'⛺','#7a4a24',pr);
+  pin(mx(SNOW_SUMMIT.x),mz(SNOW_SUMMIT.z),'❄️','#4a7ba8',pr);
+  pin(mx(AIRPORT.apronX),mz(AIRPORT.apronZ),'✈️','#1d5a8a',pr);
+  pin(mx(earthPortal.x),mz(earthPortal.z),'🌙','#1d7ea8',pr);
+  pin(mx(OW_PUMP.x),mz(OW_PUMP.z),'⛽','#b3402f',pr);
+  pin(mx(OW_TAPRI.x),mz(OW_TAPRI.z),'☕','#a8781e',pr);
+  if(detail){
+    pin(mx(GARAGE.x),mz(GARAGE.z),'🔧','#5a4a8a',pr);
+    var ls=0.025,off=W*0.026;
+    label('Beach house',mx(BEACH_HOUSE.x)+off,mz(BEACH_HOUSE.z)+W*0.032,ls,'#ffd9a0','left');
+    label('Night Camp',mx(CAMP.x)-off,mz(CAMP.z)-W*0.03,ls,'#ffd9a0','right');
+    label('Snow Point',mx(SNOW_SUMMIT.x)+off,mz(SNOW_SUMMIT.z),ls,'#eaf2fa','left');
+    label('Sunday Airport',mx(318),mz(552),ls,'#aee8ff','right');
+    label('Moon portal',mx(earthPortal.x)+off,mz(earthPortal.z),ls,'#aee8ff','left');
+    label('Petrol',mx(OW_PUMP.x)+off,mz(OW_PUMP.z),ls,'#ffb0a0','left');
+    label('Chai tapri',mx(OW_TAPRI.x)-off,mz(OW_TAPRI.z),ls,'#ffe3a0','right');
+    label('Garage',mx(GARAGE.x)-W*0.078,mz(GARAGE.z)-W*0.036,ls,'#d8ccff');
+    label('Beach Shack',mx(-238)+off*0.8,mz(196),ls,'#f5efe4','left');
+    label('Lighthouse Point',mx(-292)+off*0.8,mz(-150),ls,'#f5efe4','left');
+    label('Ghat Viewpoint',mx(204)+off*0.8,mz(-396),ls,'#f5efe4','left');
+    label('Waterfall Point',mx(196)+off*0.8,mz(-492),ls,'#f5efe4','left');
+  }
+  label('N ↑',W*0.5,H*(detail?0.026:0.045),detail?0.028:0.05,'rgba(245,239,228,.92)');
   return cv;
 }
-function drawMinimap(){
-  var cv=$('minimap'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
-  var focus=state==='bike'?bikePos:(state==='plane'?planePos:playerPos);
-  var heading=state==='bike'?bikeHeading:(state==='plane'?planeHeading:playerHeading);
+function mapBase(moon,W,H,detail){
+  var k=(moon?'m':'e')+(detail?'d':'s')+W;
+  if(!mapBases[k])mapBases[k]=buildMapBase(moon,W,H,detail);
+  return mapBases[k];
+}
+function drawRiderMarker(g,x,y,heading,W,detail){
+  var a=W*(detail?0.027:0.054);
+  var pulse=0.5+0.5*Math.sin(performance.now()/280);
+  g.beginPath();g.arc(x,y,a*(1.45+0.3*pulse),0,7);
+  g.fillStyle='rgba(255,154,60,'+(0.30-0.14*pulse)+')';g.fill();
+  g.beginPath();g.arc(x,y,a*1.45,0,7);
+  g.strokeStyle='rgba(255,179,92,.85)';g.lineWidth=Math.max(1.4,W*0.005);g.stroke();
+  g.save();
+  g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=W*0.012;g.shadowOffsetY=W*0.004;
+  g.beginPath();g.arc(x,y,a,0,7);
+  g.fillStyle='#ff9a3c';g.fill();
+  g.shadowColor='transparent';
+  g.lineWidth=Math.max(2,W*0.008);g.strokeStyle='#ffffff';g.stroke();
+  g.translate(x,y);
+  g.rotate(Math.atan2(Math.sin(heading),-Math.cos(heading)));
+  g.beginPath();
+  g.moveTo(0,-a*0.72);g.lineTo(a*0.5,a*0.52);g.lineTo(0,a*0.24);g.lineTo(-a*0.5,a*0.52);
+  g.closePath();g.fillStyle='#ffffff';g.fill();
+  g.restore();
+  if(detail){
+    g.font='800 '+Math.round(W*0.024)+'px system-ui,sans-serif';
+    g.textAlign='center';g.textBaseline='middle';
+    var tw=g.measureText('YOU').width+W*0.02,th=W*0.036;
+    g.fillStyle='rgba(10,14,20,.82)';
+    g.beginPath();
+    if(g.roundRect)g.roundRect(x-tw/2,y-a*1.45-th-W*0.008,tw,th,th/2);
+    else g.rect(x-tw/2,y-a*1.45-th-W*0.008,tw,th);
+    g.fill();
+    g.fillStyle='#ffd9a0';g.fillText('YOU',x,y-a*1.45-th/2-W*0.008);
+  }
+}
+function drawMap(cv,detail){
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  var focus=state==='plane'?planePos:(state==='foot'?playerPos:bikePos);
+  var heading=state==='plane'?planeHeading:(state==='foot'?playerHeading:bikeHeading);
   if(onMoon){
-    if(!mapBaseMoon||mapBaseMoon.width!==W)mapBaseMoon=buildMapBase(true,W,H);
-    g.drawImage(mapBaseMoon,0,0);
-    function mmx(x){return W/2+(x-MOON.x)/560*W;}
-    function mmz(z){return H/2+(z-MOON.z)/560*H;}
+    g.drawImage(mapBase(true,W,H,detail),0,0);
+    var mmx=function(x){return W/2+(x-MOON.x)/560*W;};
+    var mmz=function(z){return H/2+(z-MOON.z)/560*H;};
     moonRings.forEach(function(r,i){
-      g.fillStyle=i<moonRingIdx?'#7ec87e':(i===moonRingIdx?'#3ec8e8':'rgba(245,239,228,.55)');
-      g.beginPath();g.arc(mmx(r.x),mmz(r.z),W*(i===moonRingIdx?0.025:0.018),0,7);g.fill();
+      var rr=W*(i===moonRingIdx?(detail?0.024:0.034):(detail?0.018:0.026));
+      g.beginPath();g.arc(mmx(r.x),mmz(r.z),rr,0,7);
+      g.fillStyle=i<moonRingIdx?'#7ec87e':(i===moonRingIdx?'#3ec8e8':'rgba(245,239,228,.75)');
+      g.fill();
+      g.lineWidth=Math.max(1.2,W*0.004);g.strokeStyle='rgba(10,12,16,.8)';g.stroke();
+      if(detail){
+        g.font='800 '+Math.round(W*0.022)+'px system-ui,sans-serif';
+        g.textAlign='center';g.textBaseline='middle';g.fillStyle='#10141c';
+        g.fillText(i<moonRingIdx?'✓':String(i+1),mmx(r.x),mmz(r.z));
+      }
     });
-    g.fillStyle='#ffb35c';g.beginPath();g.arc(mmx(moonPortal.x),mmz(moonPortal.z),W*0.021,0,7);g.fill();
-    owMapObjective(g,mmx,mmz,W,true);
-    g.save();g.translate(mmx(focus.x),mmz(focus.z));
-    g.rotate(Math.atan2(Math.sin(heading),-Math.cos(heading)));
-    g.fillStyle='#ffffff';g.beginPath();
-    var a=W*0.032;g.moveTo(0,-a);g.lineTo(a*0.66,a*0.78);g.lineTo(0,a*0.38);g.lineTo(-a*0.66,a*0.78);
-    g.closePath();g.fill();g.restore();
+    if(detail&&typeof OW_PHOTO_SPOTS!=='undefined'){
+      OW_PHOTO_SPOTS.forEach(function(s){
+        if(!s.moon)return;
+        var done=!!OW.photoSpots[s.id];
+        g.font=Math.round(W*0.03)+'px system-ui,sans-serif';
+        g.textAlign='center';g.textBaseline='middle';
+        g.globalAlpha=done?0.45:1;
+        g.fillText(done?'✅':'📷',mmx(s.x)+W*0.03,mmz(s.z)-W*0.03);
+        g.globalAlpha=1;
+      });
+    }
+    owMapObjective(g,mmx,mmz,W,true,detail,mmx(focus.x),mmz(focus.z));
+    if(typeof mpRemotePos!=='undefined'&&mpRemotePos)
+      drawFriendMarker(g,mmx(mpRemotePos.x),mmz(mpRemotePos.z),W,detail);
+    drawRiderMarker(g,mmx(focus.x),mmz(focus.z),heading,W,detail);
     return;
   }
-  if(!mapBaseEarth||mapBaseEarth.width!==W)mapBaseEarth=buildMapBase(false,W,H);
-  g.drawImage(mapBaseEarth,0,0);
-  function mx(x){return (0.5+((x+430)/860-0.5)*0.87)*W;}
-  function mz(z){return (0.5+((z+1080)/2020-0.5)*0.87)*H;}
-  STOPS.forEach(function(st){
-    g.fillStyle=st.done?'#7ec87e':'#ffb35c';
-    g.beginPath();g.arc(mx(st.x),mz(st.z),W*(st.name==='Night Camp'?0.023:0.018),0,7);g.fill();
-    g.strokeStyle='rgba(10,12,16,.7)';g.lineWidth=Math.max(1,W*0.006);g.stroke();
-  });
-  if(typeof mpRemotePos!=='undefined'&&mpRemotePos){
-    g.fillStyle='#ff7ab0';
-    g.beginPath();g.arc(mx(mpRemotePos.x),mz(mpRemotePos.z),W*0.021,0,7);g.fill();
-    g.strokeStyle='rgba(10,12,16,.8)';g.lineWidth=Math.max(1,W*0.006);g.stroke();
-  }
-  owMapObjective(g,mx,mz,W,false);
+  g.drawImage(mapBase(false,W,H,detail),0,0);
+  var P=mapProj(W,H,detail),mx=P.x,mz=P.z;
+  /* traffic */
   traffic.forEach(function(tr){
     var tp=tr.car.group.position;
-    g.fillStyle='rgba(245,239,228,.75)';
-    g.beginPath();g.arc(mx(tp.x),mz(tp.z),W*0.009,0,7);g.fill();
+    g.beginPath();g.arc(mx(tp.x),mz(tp.z),W*(detail?0.006:0.011),0,7);
+    g.fillStyle='rgba(245,239,228,.85)';g.fill();
+    g.lineWidth=Math.max(0.8,W*0.0025);g.strokeStyle='rgba(10,12,16,.6)';g.stroke();
   });
+  /* photo spots (big map) */
+  if(detail&&typeof OW_PHOTO_SPOTS!=='undefined'){
+    OW_PHOTO_SPOTS.forEach(function(s){
+      if(s.moon)return;
+      var done=!!OW.photoSpots[s.id];
+      g.beginPath();g.arc(mx(s.x),mz(s.z),W*0.005,0,7);
+      g.fillStyle='rgba(255,255,255,.9)';g.fill();
+      g.font=Math.round(W*0.03)+'px system-ui,sans-serif';
+      g.textAlign='center';g.textBaseline='middle';
+      g.globalAlpha=done?0.45:1;
+      g.fillText(done?'✅':'📷',mx(s.x)+W*0.032,mz(s.z)-W*0.032);
+      g.globalAlpha=1;
+    });
+  }
+  /* route stops: numbered rings, green tick when done, next one pulses */
+  var ns=nextStop();
+  STOPS.forEach(function(st,i){
+    var x=mx(st.x),y=mz(st.z),r=W*(detail?0.02:0.032);
+    if(st===ns){
+      var pulse=0.5+0.5*Math.sin(performance.now()/280);
+      g.beginPath();g.arc(x,y,r*(1.5+0.35*pulse),0,7);
+      g.strokeStyle='rgba(255,255,255,'+(0.85-0.4*pulse)+')';
+      g.lineWidth=Math.max(1.4,W*0.005);g.stroke();
+    }
+    g.beginPath();g.arc(x,y,r,0,7);
+    g.fillStyle=st.done?'#4a9a4a':'rgba(16,20,28,.55)';g.fill();
+    g.lineWidth=Math.max(1.6,W*0.006);
+    g.strokeStyle=st.done?'#a8e6a8':'#ffb35c';g.stroke();
+    g.font='800 '+Math.round(r*1.15)+'px system-ui,sans-serif';
+    g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle=st.done?'#eaffea':'#ffe3bd';
+    g.fillText(st.done?'✓':String(i+1),x,y+r*0.05);
+  });
+  /* parked bike / plane */
   if(state==='foot'||state==='plane'){
-    g.fillStyle='#7ec8ff';g.beginPath();g.arc(mx(bikePos.x),mz(bikePos.z),W*0.016,0,7);g.fill();
+    g.beginPath();g.arc(mx(bikePos.x),mz(bikePos.z),W*(detail?0.014:0.024),0,7);
+    g.fillStyle='#3e8ae8';g.fill();
+    g.lineWidth=Math.max(1.4,W*0.004);g.strokeStyle='#ffffff';g.stroke();
+    if(detail){
+      g.font=Math.round(W*0.028)+'px system-ui,sans-serif';
+      g.textAlign='center';g.textBaseline='middle';
+      g.fillText('🏍️',mx(bikePos.x),mz(bikePos.z)-W*0.034);
+    }
   }
   if(state!=='plane'){
-    g.fillStyle='#ffffff';g.textAlign='center';
-    g.font='800 '+Math.round(W*0.055)+'px system-ui';
-    g.fillText('✈',mx(planePos.x),mz(planePos.z)+W*0.02);
+    g.font=Math.round(W*(detail?0.034:0.05))+'px system-ui,sans-serif';
+    g.textAlign='center';g.textBaseline='middle';
+    g.lineWidth=Math.max(2,W*0.006);g.strokeStyle='rgba(8,12,16,.7)';
+    g.strokeText('✈️',mx(planePos.x),mz(planePos.z));
+    g.fillText('✈️',mx(planePos.x),mz(planePos.z));
   }
-  g.save();g.translate(mx(focus.x),mz(focus.z));
-  g.rotate(Math.atan2(Math.sin(heading),-Math.cos(heading)));
-  g.fillStyle='#ffffff';g.strokeStyle='rgba(10,12,16,.8)';g.lineWidth=Math.max(1,W*0.006);
-  var b=W*0.032;g.beginPath();g.moveTo(0,-b);g.lineTo(b*0.66,b*0.78);g.lineTo(0,b*0.38);
-  g.lineTo(-b*0.66,b*0.78);g.closePath();g.fill();g.stroke();g.restore();
+  owMapObjective(g,mx,mz,W,false,detail,mx(focus.x),mz(focus.z));
+  if(typeof mpRemotePos!=='undefined'&&mpRemotePos)
+    drawFriendMarker(g,mx(mpRemotePos.x),mz(mpRemotePos.z),W,detail);
+  drawRiderMarker(g,mx(focus.x),mz(focus.z),heading,W,detail);
 }
+function drawFriendMarker(g,x,y,W,detail){
+  var r=W*(detail?0.016:0.03);
+  g.beginPath();g.arc(x,y,r*1.7,0,7);
+  g.fillStyle='rgba(255,122,176,.28)';g.fill();
+  g.beginPath();g.arc(x,y,r,0,7);
+  g.fillStyle='#ff7ab0';g.fill();
+  g.lineWidth=Math.max(1.6,W*0.005);g.strokeStyle='#ffffff';g.stroke();
+  if(detail){
+    var nm=(typeof mpNameShown!=='undefined'&&mpNameShown)?mpNameShown:'Friend';
+    g.font='800 '+Math.round(W*0.024)+'px system-ui,sans-serif';
+    g.textAlign='center';g.textBaseline='middle';
+    g.lineWidth=Math.max(2,W*0.006);g.strokeStyle='rgba(8,12,16,.75)';
+    g.strokeText(nm,x,y-r-W*0.02);
+    g.fillStyle='#ffc4dd';g.fillText(nm,x,y-r-W*0.02);
+  }
+}
+function drawMinimap(){drawMap($('minimap'),false);}
+/* ---------- big map (M / tap the minimap / Map button) ---------- */
+var bigMapOpen=false;
+function drawBigMap(){drawMap($('bigmap'),true);}
+function openBigMap(){
+  if(exited||OW.photo||bigMapOpen)return;
+  if(paused&&$('board-wrap').classList.contains('hidden'))return; /* settings open */
+  $('board-wrap').classList.add('hidden');
+  $('bigmap-wrap').classList.remove('hidden');
+  bigMapOpen=true;paused=true;pausedRendered=false;
+  $('bigmap-title').textContent=onMoon?'The Moon — I LOVE MAU':'Garage to Snow Point, everything marked';
+  var cv=$('bigmap');
+  var px=Math.round(Math.min(1100,Math.max(720,cv.clientWidth*(window.devicePixelRatio||1))));
+  if(cv.width!==px){cv.width=px;cv.height=px;}
+  drawBigMap();
+}
+function closeBigMap(){
+  if(!bigMapOpen)return;
+  $('bigmap-wrap').classList.add('hidden');
+  bigMapOpen=false;paused=false;
+}
+function toggleBigMap(){if(bigMapOpen)closeBigMap();else openBigMap();}
+$('btn-map').addEventListener('click',function(){ensureAudio();toggleBigMap();});
+$('mapwrap').addEventListener('click',function(){ensureAudio();toggleBigMap();});
+$('bigmap-close').addEventListener('click',closeBigMap);
+$('bigmap-wrap').addEventListener('click',function(e){
+  if(e.target===$('bigmap-wrap'))closeBigMap();
+});
 var shiftArrowTimer=null;
 function gearPopUI(){
   var gEl=$('gear'),arrow=$('shift-arrow');
@@ -6379,7 +6864,7 @@ function updateHUD(surf){
   else if(surf==='moon')surfLabel='Moon dust';
   else surfLabel=surf;
   setText(hudEl('surface'),surfLabel);
-  hudEl('speedlines').style.opacity=motionFx?(boosting?0.9:(speedKmh>98?0.45:0)):0;
+  hudEl('speedlines').style.opacity=motionFx?(boosting?0.5:(speedKmh>98?0.28:0)):0;
   setText(hudEl('t-jump'),inPlane?'CLIMB':'JUMP');
   setText(hudEl('t-boost'),inPlane?'CLIMB':'BOOST');
   var focus=inPlane?planePos:(state==='bike'?bikePos:playerPos);
@@ -7620,12 +8105,594 @@ function owAttachPillion(){
 function owTogglePillion(){
   OW.pillion=!OW.pillion;owSave();
   owAttachPillion();
+  if(typeof owAttachCat==='function')owAttachCat();
   syncSettingsUI();
   showToast(OW.pillion?'Pillion on':'Pillion off',
     OW.pillion?'Passenger aboard, holding on tight. A touch slower, twice the Sunday.':
     'Solo again. The back seat misses her already.',3600);
   blip(OW.pillion?880:520,0.09,0.05);
 }
+
+
+/* ---------- cat backpack buddy, jumping fish, talking NPCs ---------- */
+/* Billi the cat: rides in a backpack on the bike (head out, watching
+   the world go backwards), hops out and trots after you on foot,
+   waits by the bike while you fly. Toggle: K, Settings, Sunday board,
+   or adopt her from Rosa at the Beach Shack. */
+function owBuildCatHead(fur,cream){
+  var head=new THREE.Group();
+  ball(head,0,0,0,0.125,0.115,0.115,fur);
+  ball(head,0,-0.045,0.085,0.07,0.055,0.06,cream);              /* muzzle */
+  mesh(new THREE.ConeGeometry(0.02,0.025,8),std(0xe88aa0,0.6),0,-0.02,0.145,head)
+    .rotation.x=Math.PI/2;                                      /* nose */
+  [-1,1].forEach(function(sd){
+    ball(head,sd*0.052,0.025,0.1,0.02,0.026,0.014,std(0x1d2025,0.35)); /* eyes */
+    var ear=mesh(new THREE.ConeGeometry(0.05,0.1,10),fur,sd*0.075,0.115,-0.01,head);
+    ear.rotation.z=sd*-0.18;
+    var inner=mesh(new THREE.ConeGeometry(0.028,0.06,8),std(0xe8a8b8,0.7),
+      sd*0.072,0.105,0.018,head);
+    inner.rotation.z=sd*-0.18;
+    head.userData[sd<0?'earL':'earR']=ear;
+    /* stripes on the forehead */
+    var st=mesh(new THREE.BoxGeometry(0.016,0.05,0.01),std(0xa85f22,0.9),
+      sd*0.04,0.095,0.085,head);
+    st.rotation.x=-0.5;st.castShadow=false;
+  });
+  return head;
+}
+function owBuildCat(){
+  var fur=std(0xd98a3a,0.95),cream=std(0xf5e8d5,0.95),dark=std(0xa85f22,0.95);
+  var g=new THREE.Group();
+  var body=new THREE.Group();body.position.y=0.27;g.add(body);
+  ball(body,0,0,0,0.155,0.145,0.235,fur);
+  ball(body,0,-0.05,0.13,0.11,0.1,0.13,cream);                  /* chest */
+  [-0.1,0.0,0.1].forEach(function(z){
+    var stripe=ball(body,0,0.1,z,0.145,0.07,0.028,dark);
+    stripe.castShadow=false;
+  });
+  var head=owBuildCatHead(fur,cream);
+  head.position.set(0,0.16,0.26);body.add(head);
+  var legs={};
+  [[-0.09,0.15,'FL'],[0.09,0.15,'FR'],[-0.1,-0.16,'BL'],[0.1,-0.16,'BR']]
+  .forEach(function(p){
+    var pivot=new THREE.Group();pivot.position.set(p[0],0.24,p[1]);g.add(pivot);
+    mesh(new THREE.CylinderGeometry(0.032,0.026,0.22,10),fur,0,-0.11,0,pivot);
+    ball(pivot,0,-0.225,0.02,0.038,0.028,0.05,cream);           /* paw */
+    legs[p[2]]=pivot;
+  });
+  /* tail: three chained segments so it can curl and wag */
+  var tailSegs=[],parent=body,px=0,py=0.06,pz=-0.23;
+  for(var i=0;i<3;i++){
+    var seg=new THREE.Group();seg.position.set(px,py,pz);parent.add(seg);
+    var m=mesh(new THREE.CylinderGeometry(0.026-i*0.004,0.03-i*0.004,0.17,9),
+      i===2?cream:fur,0,0.085,0,seg);
+    m.castShadow=false;
+    tailSegs.push(seg);parent=seg;px=0;py=0.17;pz=0;
+  }
+  tailSegs[0].rotation.x=-0.9;
+  return {group:g,body:body,head:head,legs:legs,tail:tailSegs};
+}
+function owBuildCatPack(){
+  var pack=new THREE.Group();
+  var shell=std(0x1a6a76,0.8),trim=std(0xe8b84b,0.7);
+  mesh(rbox(0.37,0.45,0.23,0.08),shell,0,0,0,pack);
+  mesh(rbox(0.3,0.2,0.05,0.03),std(0x14555e,0.85),0,-0.08,-0.13,pack); /* back pocket */
+  var rim=mesh(new THREE.TorusGeometry(0.145,0.028,10,24),trim,0,0.225,0,pack);
+  rim.rotation.x=Math.PI/2;rim.scale.set(1.15,0.85,1);
+  var hole=mesh(new THREE.CircleGeometry(0.145,24),std(0x14202a,1),0,0.222,0,pack);
+  hole.rotation.x=-Math.PI/2;hole.scale.set(1.15,0.85,1);hole.castShadow=false;
+  [-1,1].forEach(function(sd){                                   /* shoulder straps */
+    var strap=mesh(new THREE.TorusGeometry(0.16,0.022,8,20,Math.PI),trim,
+      sd*0.11,0.05,0.13,pack);
+    strap.rotation.y=Math.PI/2;strap.rotation.z=0.2;
+  });
+  /* Billi inside, facing backwards to watch the road unwind */
+  var fur=std(0xd98a3a,0.95),cream=std(0xf5e8d5,0.95);
+  var cat=new THREE.Group();cat.position.set(0,0.2,-0.01);pack.add(cat);
+  ball(cat,0,0.02,0.02,0.13,0.13,0.12,fur);                      /* shoulders */
+  var head=owBuildCatHead(fur,cream);
+  head.position.set(0,0.17,-0.03);head.rotation.y=Math.PI;cat.add(head);
+  [-1,1].forEach(function(sd){                                   /* paws over the rim */
+    var paw=mesh(new THREE.CapsuleGeometry(0.032,0.09,4,10),fur,
+      sd*0.1,0.06,-0.15,cat);
+    paw.rotation.x=0.5;
+    ball(cat,sd*0.1,-0.005,-0.185,0.04,0.032,0.045,cream);
+  });
+  var tailSegs=[],parent=cat,px=0.17,py=-0.02,pz=-0.05;
+  for(var i=0;i<3;i++){
+    var seg=new THREE.Group();seg.position.set(px,py,pz);parent.add(seg);
+    mesh(new THREE.CylinderGeometry(0.024-i*0.004,0.028-i*0.004,0.15,9),
+      i===2?cream:fur,0,-0.075,0,seg).castShadow=false;
+    tailSegs.push(seg);parent=seg;px=0;py=-0.15;pz=0;
+  }
+  return {group:pack,cat:cat,head:head,tail:tailSegs};
+}
+var owCat={pack:null,free:null,mode:'off',hop:0,hopFrom:new THREE.Vector3(),
+  hopTo:new THREE.Vector3(),phase:0,sit:0,heading:0,meowT:26,earT:0};
+function owAttachCat(){
+  if(typeof owCat==='undefined'||!owCat)return;  /* rebuildBike runs before this module */
+  if(owCat.pack&&owCat.pack.group.parent)
+    owCat.pack.group.parent.remove(owCat.pack.group);
+  if(!owCat.pack)owCat.pack=owBuildCatPack();
+  if(!owCat.free){
+    owCat.free=owBuildCat();
+    owCat.free.group.visible=false;
+    scene.add(owCat.free.group);
+  }
+  var parent=null;
+  if(OW.pillion&&OW.pillionObj&&OW.pillionObj.userData.torso)
+    parent=OW.pillionObj.userData.torso;
+  else if(riderObj)parent=riderObj.torso;
+  if(parent){
+    owCat.pack.group.position.set(0,0.3,-0.24);
+    owCat.pack.group.rotation.set(0.06,0,0);
+    parent.add(owCat.pack.group);
+  }
+  owCat.pack.group.visible=!!OW.cat;
+  if(isSoftwareGL){softenMaterials(owCat.pack.group);softenMaterials(owCat.free.group);}
+}
+function owToggleCat(fromBoard){
+  OW.cat=!OW.cat;owSave();
+  owAttachCat();
+  if(!OW.cat){owCat.mode='off';owCat.free.group.visible=false;}
+  syncSettingsUI();
+  showToast(OW.cat?'🐱 Billi is coming along':'Billi stays home',
+    OW.cat?'Cat in the backpack, head out, tail wagging. Get off the bike and she hops out to trot after you. (K toggles)':
+    'She curls up on the beach-house deck and pretends not to care. (K brings her back)',4600);
+  blip(OW.cat?1175:520,0.1,0.05);
+  if(fromBoard)owRenderBoard();
+}
+function owCatTick(dt,tNow){
+  if(typeof owCat==='undefined'||!owCat||!owCat.pack)return;
+  var want=!OW.cat?'off':(state==='foot'?'follow':(state==='plane'?'wait':'pack'));
+  var free=owCat.free;
+  if(want!==owCat.mode){
+    if(want==='follow'&&owCat.mode==='pack'){
+      /* hop out of the backpack, land beside you */
+      owCat.hop=0.55;
+      owCat.hopFrom.set(playerPos.x,playerPos.y+1.25,playerPos.z);
+      owCat.hopTo.set(playerPos.x+Math.cos(playerHeading)*0.9,
+        groundYAt(playerPos.x,playerPos.z),playerPos.z-Math.sin(playerHeading)*0.9);
+      free.group.position.copy(owCat.hopFrom);
+      free.group.visible=true;
+      owCat.pack.cat.visible=false;
+    }else if(want==='pack'&&(owCat.mode==='follow'||owCat.mode==='wait')){
+      owCat.hop=0.55;
+      owCat.hopFrom.copy(free.group.position);
+      owCat.hopTo.set(bikePos.x,bikePos.y+1.15,bikePos.z);
+      owCat.pack.cat.visible=false;
+    }else if(want==='wait'){
+      free.group.position.set(bikePos.x+1.1,groundYAt(bikePos.x+1.1,bikePos.z),bikePos.z+0.4);
+      free.group.visible=true;
+      owCat.pack.cat.visible=false;
+    }else if(want==='off'){
+      free.group.visible=false;
+    }else if(want==='pack'){
+      owCat.pack.cat.visible=true;free.group.visible=false;
+    }else if(want==='follow'){
+      free.group.position.set(playerPos.x+1,groundYAt(playerPos.x,playerPos.z),playerPos.z);
+      free.group.visible=true;owCat.pack.cat.visible=false;
+    }
+    owCat.mode=want;
+  }
+  owCat.pack.group.visible=!!OW.cat&&(state==='bike'||state==='garage'||state==='done');
+  /* hopping between backpack and ground */
+  if(owCat.hop>0){
+    owCat.hop-=dt;
+    var u=clamp(1-owCat.hop/0.55,0,1);
+    free.group.position.lerpVectors(owCat.hopFrom,owCat.hopTo,u);
+    free.group.position.y+=Math.sin(u*Math.PI)*0.55;
+    free.group.rotation.y=Math.atan2(owCat.hopTo.x-owCat.hopFrom.x,
+      owCat.hopTo.z-owCat.hopFrom.z);
+    free.body.rotation.x=Math.sin(u*Math.PI*2)*0.25;
+    if(owCat.hop<=0){
+      free.body.rotation.x=0;
+      if(owCat.mode==='pack'){free.group.visible=false;owCat.pack.cat.visible=true;}
+    }
+    return;
+  }
+  if(owCat.mode==='pack'){
+    var pc=owCat.pack;
+    var duck=clamp(Math.abs(bikeSpeed)/42,0,1);
+    pc.cat.position.y=0.2-duck*0.045+Math.sin(tNow*2.1)*0.006;
+    pc.head.rotation.y=Math.PI+Math.sin(tNow*0.45)*0.55*(1-duck*0.7);
+    pc.head.rotation.x=duck*0.25;
+    owCat.earT-=dt;
+    if(owCat.earT<0)owCat.earT=rand(1.5,5);
+    var twitch=owCat.earT<0.16?Math.sin(owCat.earT*60)*0.3:0;
+    if(pc.head.userData.earL)pc.head.userData.earL.rotation.z=0.18+twitch-duck*0.35;
+    if(pc.head.userData.earR)pc.head.userData.earR.rotation.z=-0.18-duck*0.35;
+    pc.tail.forEach(function(s,i){
+      s.rotation.x=Math.sin(tNow*2.6-i*0.7)*0.32;
+      s.rotation.z=0.25+Math.cos(tNow*2.2-i*0.6)*0.2;
+    });
+    return;
+  }
+  if(owCat.mode!=='follow'&&owCat.mode!=='wait')return;
+  var tx,tz;
+  if(owCat.mode==='wait'){tx=bikePos.x+1.1;tz=bikePos.z+0.4;}
+  else{
+    tx=playerPos.x-Math.sin(playerHeading)*1.35+Math.cos(playerHeading)*0.75;
+    tz=playerPos.z-Math.cos(playerHeading)*1.35-Math.sin(playerHeading)*0.75;
+  }
+  var dx=tx-free.group.position.x,dz=tz-free.group.position.z;
+  var dist=Math.sqrt(dx*dx+dz*dz);
+  if(dist>26){ /* portal / teleport: she was in the backpack all along, honest */
+    free.group.position.set(tx,groundYAt(tx,tz),tz);dist=0;
+  }
+  var moving=dist>0.38;
+  owCat.sit=clamp(owCat.sit+(moving?-dt*3:dt*1.6),0,1);
+  if(moving){
+    var spd=clamp(dist*2.4,1.4,7.5);
+    free.group.position.x+=dx/dist*spd*dt;
+    free.group.position.z+=dz/dist*spd*dt;
+    var targetHeading=Math.atan2(dx,dz);
+    var dh=targetHeading-owCat.heading;
+    while(dh>Math.PI)dh-=Math.PI*2;
+    while(dh<-Math.PI)dh+=Math.PI*2;
+    owCat.heading+=dh*clamp(dt*7,0,1);
+    owCat.phase+=dt*(4+spd*2.6);
+  }else{
+    var face=owCat.mode==='wait'
+      ?Math.atan2(planePos.x-free.group.position.x,planePos.z-free.group.position.z)
+      :Math.atan2(playerPos.x-free.group.position.x,playerPos.z-free.group.position.z);
+    var dh2=face-owCat.heading;
+    while(dh2>Math.PI)dh2-=Math.PI*2;
+    while(dh2<-Math.PI)dh2+=Math.PI*2;
+    owCat.heading+=dh2*clamp(dt*2.2,0,1);
+  }
+  free.group.rotation.y=owCat.heading;
+  var gy=groundYAt(free.group.position.x,free.group.position.z);
+  free.group.position.y=gy+(moving?Math.abs(Math.sin(owCat.phase))*0.035:0);
+  var swing=moving?Math.sin(owCat.phase)*0.75:0;
+  free.legs.FL.rotation.x=swing*(1-owCat.sit);
+  free.legs.BR.rotation.x=swing*(1-owCat.sit);
+  free.legs.FR.rotation.x=-swing*(1-owCat.sit);
+  free.legs.BL.rotation.x=-swing*(1-owCat.sit);
+  free.body.rotation.x=-0.5*owCat.sit+(moving?Math.sin(owCat.phase*2)*0.04:0);
+  free.body.position.y=0.27-0.07*owCat.sit;
+  free.head.rotation.y=Math.sin(tNow*0.6)*0.35*(1-owCat.sit*0.5);
+  free.head.rotation.x=0.42*owCat.sit;
+  free.tail.forEach(function(s,i){
+    s.rotation.x=-0.9+owCat.sit*1.15+Math.sin(tNow*2.4-i*0.8)*0.16;
+    s.rotation.z=Math.cos(tNow*1.9-i*0.7)*(0.22+owCat.sit*0.3);
+  });
+  /* occasional mrrp when hanging out on foot */
+  if(owCat.mode==='follow'){
+    owCat.meowT-=dt;
+    if(owCat.meowT<0){
+      owCat.meowT=rand(30,65);
+      if(!owDialogue.npc)owShowBubble('🐱 Billi',
+        ['Mrrp.','Miau. (That means: nice Sunday.)','Prrrt. She headbutts your shin.']
+        [Math.floor(rand(0,3))],2600);
+    }
+  }
+}
+
+/* ---------- fish leaping out of the sea ---------- */
+function owBuildFish(color){
+  var g=new THREE.Group();
+  var mat=std(color,0.35,0.55),belly=std(0xe8eef2,0.4,0.4);
+  ball(g,0,0,0,0.09,0.11,0.3,mat);
+  ball(g,0,-0.045,0.03,0.075,0.07,0.24,belly);
+  var tail=mesh(new THREE.ConeGeometry(0.13,0.24,4),mat,0,0,-0.38,g);
+  tail.rotation.x=-Math.PI/2;tail.scale.set(0.22,1,1.5);
+  var dorsal=mesh(new THREE.ConeGeometry(0.07,0.16,4),mat,0,0.14,-0.05,g);
+  dorsal.scale.set(0.25,1,1.4);
+  [-1,1].forEach(function(sd){
+    ball(g,sd*0.07,0.03,0.2,0.02,0.02,0.02,std(0x14181e,0.3));
+    var fin=mesh(new THREE.ConeGeometry(0.05,0.14,4),mat,sd*0.1,-0.05,0.05,g);
+    fin.rotation.z=sd*1.1;fin.scale.set(0.3,1,1);
+  });
+  g.traverse(function(o){o.castShadow=false;});
+  return g;
+}
+var owFish=[],owSplashes=[];
+(function owMakeFish(){
+  var cols=[0xb8c8d0,0x4a8ab8,0xd98a3a,0x8ab8a0,0xc8a0b8];
+  for(var i=0;i<15;i++){
+    var f=owBuildFish(cols[i%cols.length]);
+    f.visible=false;scene.add(f);
+    owFish.push({g:f,x:rand(-560,-355),z:rand(-620,720),dir:rand(0,Math.PI*2),
+      wait:rand(0,14),u:-1,dur:rand(0.75,1.05),h:rand(0.9,1.9),len:rand(2.6,4.6),
+      sx:0,sz:0});
+  }
+  for(var j=0;j<22;j++){
+    var ring=new THREE.Mesh(new THREE.RingGeometry(0.32,0.42,22),
+      new THREE.MeshBasicMaterial({color:0xeaf6ff,transparent:true,opacity:0,
+        depthWrite:false,side:THREE.DoubleSide}));
+    ring.rotation.x=-Math.PI/2;ring.position.y=0.42;ring.visible=false;
+    scene.add(ring);
+    owSplashes.push({m:ring,t:1});
+  }
+})();
+function owSplash(x,z,big){
+  for(var i=0;i<owSplashes.length;i++){
+    var s=owSplashes[i];
+    if(s.t>=1){
+      s.t=0;s.big=big?1.7:1;
+      s.m.position.x=x;s.m.position.z=z;s.m.visible=true;
+      return;
+    }
+  }
+}
+function owFishTick(dt,tNow,focus){
+  owSplashes.forEach(function(s){
+    if(s.t<1){
+      s.t+=dt*1.15;
+      var sc=(0.5+s.t*2.6)*(s.big||1);
+      s.m.scale.set(sc,sc,1);
+      s.m.material.opacity=0.75*(1-s.t);
+      if(s.t>=1)s.m.visible=false;
+    }
+  });
+  if(onMoon)return;
+  owFish.forEach(function(f){
+    if(f.u<0){
+      f.wait-=dt;
+      if(f.wait<=0&&Math.abs(focus.x-f.x)<340&&Math.abs(focus.z-f.z)<340){
+        f.u=0;f.sx=f.x;f.sz=f.z;
+        f.dir=rand(0,Math.PI*2);
+        f.g.visible=true;
+        owSplash(f.x,f.z,false);
+        var fd=Math.sqrt((focus.x-f.x)*(focus.x-f.x)+(focus.z-f.z)*(focus.z-f.z));
+        if(fd<42)blip(320+rand(0,160),0.07,0.02);
+      }
+      return;
+    }
+    f.u+=dt/f.dur;
+    if(f.u>=1){
+      f.u=-1;f.wait=rand(2.5,13);
+      f.x=f.sx+Math.sin(f.dir)*f.len;
+      f.z=f.sz+Math.cos(f.dir)*f.len;
+      if(f.x>-345||f.x<-620)f.x=rand(-560,-380);
+      if(f.z>760||f.z<-680)f.z=rand(-620,720);
+      f.g.visible=false;
+      owSplash(f.x,f.z,true);
+      return;
+    }
+    var px=f.sx+Math.sin(f.dir)*f.len*f.u;
+    var pz=f.sz+Math.cos(f.dir)*f.len*f.u;
+    var py=0.3+Math.sin(f.u*Math.PI)*f.h;
+    f.g.position.set(px,py,pz);
+    f.g.rotation.y=f.dir;
+    f.g.rotation.x=-Math.atan2(Math.cos(f.u*Math.PI)*Math.PI*f.h,f.len);
+    f.g.rotation.z=Math.sin(tNow*22+f.x)*0.14;   /* wiggle */
+  });
+}
+
+/* ---------- talking NPCs: greetings, dialogue options ---------- */
+var OW_NPC_NAMES={chaiwala:'Raju',pump:'Bhau',guard:'Meera',fisher:'Kaka Joseph',
+  shack:'Rosa aunty',camp:'Tenzin'};
+(function owNameNPCs(){
+  var regulars=['Vikram','Sneha'],ri=0;
+  owNPCs.forEach(function(npc){
+    npc.name=npc.role==='regular'?regulars[ri++%2]:(OW_NPC_NAMES[npc.role]||'Neighbour');
+    npc.greetT=rand(0,4);
+  });
+  /* two more neighbours: beach shack + night camp */
+  var rosa=owNPC(-232,203,2.6,{bare:true,gender:'female',jacket:0xe8b84b,
+    pants:0x7a3a5d,skin:0x9a6a4a},'shack');
+  rosa.name='Rosa aunty';
+  var tenzin=owNPC(174.5,-788.5,-2.4,{bare:true,gender:'male',jacket:0x2f5d8a,
+    pants:0x3a3a3a,skin:0xb07d55},'camp');
+  tenzin.name='Tenzin';
+})();
+function owWeatherWord(){
+  var eff=owEffWeather();
+  return eff==='rain'?'rain':(eff==='fog'?'fog':'sun');
+}
+var OW_TALK={
+  chaiwala:{
+    title:'Raju · chai tapri',
+    greet:function(){return ['Arre, Sunday rider! Cutting chai?',
+      'Aa gaye! Chai garam hai, bilkul fresh.',
+      OW.cat?'Billi ko bhi doodh du kya?':'Chai peeke jao, ghat me fog hoga.']
+      [Math.floor(rand(0,3))];},
+    options:function(){
+      var opts=[];
+      if(OW.objective&&OW.objective.id==='chai'&&OW.objective.stage==='pickup')
+        opts.push({label:'☕ Pick up the delivery chai',close:true,
+          act:function(){owBuyChai();}});
+      else
+        opts.push({label:'☕ Cutting chai, please (10c)',close:true,
+          act:function(){owBuyChai();}});
+      opts.push({label:'Any gossip from the road?',
+        reply:function(){return ['Tiger wala sahab kal grass pe full speed gaya. Bola, "ADV hai bhai!"',
+          'Airport pe plane ready khada hai. East side, map pe ✈ dekho — M dabao.',
+          'Beach shack wali Rosa aunty ke paas ek billi hai. Backpack me ghumti hai, suna hai.']
+          [Math.floor(rand(0,3))];}});
+      opts.push({label:'Which way is the snow?',
+        reply:'Seedha ghat upar, night camp ke aage. Road chadhti jayegi, thand badhti jayegi. Chai peeke jana, garam rahega.'});
+      if(OW.cat)opts.push({label:'🥛 A little milk for Billi?',
+        reply:'Lo, Billi ke liye doodh. Dekho kaise lap lap peeti hai. Ab ye tumhari hi hai, pakka.',
+        act:function(){owShowBubble('🐱 Billi','Lap lap lap… prrr. 💗',3000);}});
+      return opts;
+    }},
+  regular:{
+    title:'Tapri regular',
+    greet:function(npc){return npc.name==='Sneha'
+      ?'Hi! Nice bike. Sunday ride?'
+      :'Bhai, chai pee? Raju ki cutting best hai.';},
+    options:function(npc){
+      if(npc.name==='Sneha')return [
+        {label:'Know any good photo spots?',
+         reply:'Six of them! Beach-house deck, the lake, lighthouse, ghat viewpoint, Snow Point… and something big on the Moon. Press V for photo mode, 📷 marks them on the big map (M).'},
+        {label:'What is this Moon portal talk?',
+         reply:'South end of town, glowing ring. Ride through, low gravity, cyan rings. And look north when you get there — someone wrote something huge. 💗'},
+        {label:OW.cat?'She likes you, I think':'I want a cat like that…',
+         reply:OW.cat?'Billi! She chose you, clearly. Backpack cat is the best co-rider.'
+           :'Rosa aunty at the Beach Shack has one — Billi. Ask her nicely, she might let Billi ride with you.'}];
+      return [
+        {label:'How is the ghat today?',
+         reply:function(){return owWeatherWord()==='fog'
+           ?'Fog hai upar. Headlamp on, pace down. Hairpins me hero mat banna.'
+           :owWeatherWord()==='rain'
+           ?'Barish me tarmac fisalta hai. Brake early, lean gentle.'
+           :'Clear hai aaj. Hairpins full maza. Waterfall point pe rukna mat bhoolna.';}},
+        {label:'How do I earn coins?',
+         reply:'Missions, bhai — N dabao, Sunday board. Chai delivery, ghat run, photo spots, moon lap. Daily tasks reset 6 PM.'},
+        {label:'Nice Sunday, no?',
+         reply:'Best Sunday. Chai, bike, no office. Aur kya chahiye life me?'}];
+    }},
+  pump:{
+    title:'Bhau · petrol pump',
+    greet:function(){return OW.fuel<20
+      ?'Tank khali lag raha hai… full kar du?'
+      :'Full tank? Sunday ride matlab full tank.';},
+    options:function(){return [
+      {label:'⛽ Full tank, please',close:true,act:function(){owRefuel();}},
+      {label:'What if I run dry far away?',
+       reply:'G dabana bike ke paas khade hoke — garage wala can leke aayega. Double rate lagega, aur paisa kam ho to udhaar, next earning se katega. Isliye yahi se full karke jao.'},
+      {label:'Where is the airport?',
+       reply:'East side, runway dikhega. Map pe M dabao, ✈ marked hai. Plane apron pe khada hai, E se baithna, I engine.'}];}},
+  guard:{
+    title:'Meera · lifeguard',
+    greet:function(){return 'Hey! Mind the flags, swim between them. Fish are jumping today, look!';},
+    options:function(){return [
+      {label:'Those fish keep leaping!',
+       reply:'Sunday special. They jump all along the coast — beach house se lighthouse tak. Kaka Joseph kehta hai machli bhi Sunday manati hai.'},
+      {label:'Is the sea safe today?',
+       reply:function(){return owWeatherWord()==='rain'
+         ?'Monsoon swell hai. Aaj swimming nahi, sirf chai aur deck. Kal aana.'
+         :'Calm hai. Pier se sunset best dikhta hai, beach house ke saamne.';}},
+      {label:'Whose beach house is that?',
+       reply:'Jerry ka hai. Deck chairs sunset ki taraf. Tum bhi baith sakte ho, koi mana nahi karta.'}];}},
+  fisher:{
+    title:'Kaka Joseph · pier',
+    greet:function(){return OW.cat
+      ?'Arre Billi! Machli khayegi?'
+      :'Shhh… machli sun legi. Baitho, Sunday hai.';},
+    options:function(){return [
+      {label:OW.cat?'🐟 A fish for Billi?':'Catch anything?',
+       reply:OW.cat?'Lo, choti wali. Billi ke liye fresh. Dekho, poori kha gayi!'
+         :'Do bangda, ek surmai. Aur jo kudti hai paani se bahar — wo pakad me nahi aati, sirf dikhti hai.',
+       act:function(){if(OW.cat)setTimeout(function(){
+         owShowBubble('🐱 Billi','Nom nom nom. Purrrr. 🐟💗',3200);},900);}},
+      {label:'Tell me about the sea here',
+       reply:'Subah shaant, shaam sunehri. Lighthouse ke neeche pathar hai, waha mat jana bike leke. Baaki coast tumhara hai.'},
+      {label:'Heard about a Moon portal?',
+       reply:'Town ke south me chamakta gola. Log jate hai, haste hue wapas aate hai. Mai machli ke saath hi khush hu.'}];}},
+  shack:{
+    title:'Rosa aunty · Beach Shack',
+    greet:function(){return OW.cat
+      ?'Billi! Aunty ko yaad kiya? Corn khayegi?'
+      :'Aao aao! Bhutta, chai, shade — sab hai. Aur ek billi bhi.';},
+    options:function(){
+      var opts=[];
+      if(!OW.cat)opts.push({label:'🐱 Can Billi ride with me?',
+        reply:'Billi ko backpack me ghumna bahut pasand hai. Lo, tumhare saath jayegi — bike pe backpack me, utroge to peeche peeche. K dabake bula sakte ho kabhi bhi.',
+        act:function(){if(!OW.cat)owToggleCat();}});
+      else opts.push({label:'🐱 Billi is a good co-rider',
+        reply:'Dekha? Head bahar, tail wagging. Usse accha navigator nahi milega. Machli khilana Kaka se, khush rahegi.'});
+      opts.push({label:'🌽 Roasted corn (15c)',
+        reply:'Lo, nimbu mirchi laga ke. Boost full, pet khush.',
+        act:function(){if(owSpend(15)){boost=1;blip(1175,0.14,0.06);}
+          else{boost=1;showToast('Corn on the house','Rosa aunty waves the coins away.',3600);}}});
+      opts.push({label:'What is up the coast road?',
+       reply:'Lighthouse, phir ghat ke hairpins, waterfall, night camp — aur uske upar barf! Snow Point. Map me sab hai, M dabao.'});
+      return opts;
+    }},
+  camp:{
+    title:'Tenzin · night camp',
+    greet:function(){return 'Welcome to camp. Fire is warm, stars are free.';},
+    options:function(){return [
+      {label:'🍲 Something hot?',
+       reply:'Thukpa, fresh from the fire. Eat slow, the mountain is not going anywhere.',
+       act:function(){boost=1;blip(990,0.14,0.06);}},
+      {label:'How far is the snow?',
+       reply:'Road keeps climbing past camp — Snow Point, cabin, frozen pond. Ride gentle, snow is slippery and Billi will love it.'},
+      {label:'Best time to be here?',
+       reply:'Night. Tent, fire, bike ticking itself cool, and more stars than the city ever shows you.'}];}}
+};
+function owNearestNPC(maxDist){
+  if(onMoon||state==='garage'||state==='plane')return null;
+  var focus=state==='bike'?bikePos:playerPos;
+  var best=null,bd=maxDist*maxDist;
+  owNPCs.forEach(function(npc){
+    var dx=focus.x-npc.x,dz=focus.z-npc.z,d=dx*dx+dz*dz;
+    if(d<bd){bd=d;best=npc;}
+  });
+  return best;
+}
+var owDialogue={npc:null,opts:[]};
+var owBubbleUntil=0;
+function owShowBubble(name,text,ms){
+  var b=$('npc-bubble');
+  $('npc-bubble-name').textContent=name;
+  $('npc-bubble-text').textContent=text;
+  b.classList.remove('hidden');
+  owBubbleUntil=performance.now()+(ms||3400);
+}
+function owOpenDialogue(npc){
+  if(!npc||exited||OW.photo)return;
+  var talk=OW_TALK[npc.role];
+  if(!talk)return;
+  owDialogue.npc=npc;
+  paused=true;pausedRendered=false;
+  $('npc-bubble').classList.add('hidden');
+  $('dialogue-name').textContent=talk.title;
+  owDialogueLine(typeof talk.greet==='function'?talk.greet(npc):talk.greet);
+  owDialogueOptions(talk.options(npc));
+  $('dialogue-wrap').classList.remove('hidden');
+  blip(740,0.08,0.04);
+}
+function owDialogueLine(text){$('dialogue-line').textContent=text;}
+function owDialogueOptions(opts){
+  owDialogue.opts=opts.concat([{label:'Bye 👋',bye:true}]);
+  var box=$('dialogue-opts');box.innerHTML='';
+  owDialogue.opts.forEach(function(opt,i){
+    var b=document.createElement('button');
+    b.type='button';b.className='dlg-opt';
+    b.textContent=(i+1)+'. '+opt.label;
+    b.addEventListener('click',function(){owChooseDialogue(i);});
+    box.appendChild(b);
+  });
+}
+function owChooseDialogue(i){
+  var opt=owDialogue.opts[i],npc=owDialogue.npc;
+  if(!opt||!npc)return;
+  if(opt.bye){owCloseDialogue();return;}
+  if(opt.act)opt.act();
+  if(opt.close){owCloseDialogue();return;}
+  var reply=typeof opt.reply==='function'?opt.reply(npc):opt.reply;
+  owDialogueLine(reply||'…');
+  var talk=OW_TALK[npc.role];
+  owDialogueOptions(talk.options(npc));
+  blip(880,0.07,0.035);
+}
+function owCloseDialogue(){
+  if(!owDialogue.npc)return;
+  owDialogue.npc=null;
+  $('dialogue-wrap').classList.add('hidden');
+  paused=false;
+}
+var owTalkHudT=0;
+function owNpcTalkTick(dt,tNow){
+  owTalkHudT-=dt;
+  if(owTalkHudT>0)return;
+  owTalkHudT=0.16;
+  var b=$('npc-bubble');
+  if(owDialogue.npc||paused||exited||OW.photo||state==='garage'||state==='plane'){
+    b.classList.add('hidden');return;
+  }
+  if(performance.now()<owBubbleUntil)return;   /* cat / fish bubble showing */
+  var slow=state==='foot'||Math.abs(bikeSpeed)<6;
+  var npc=slow?owNearestNPC(state==='foot'?7.5:9):null;
+  if(!npc){b.classList.add('hidden');return;}
+  var talk=OW_TALK[npc.role];
+  if(!talk){b.classList.add('hidden');return;}
+  if(b.dataset.npc!==npc.name||b.classList.contains('hidden')){
+    b.dataset.npc=npc.name;
+    $('npc-bubble-name').textContent=npc.name;
+    $('npc-bubble-text').textContent=
+      (typeof talk.greet==='function'?talk.greet(npc):talk.greet)+
+      (isMobile?'  (tap Talk)':'  (G to talk)');
+  }
+  b.classList.remove('hidden');
+}
+
+owAttachCat();
 
 /* ---------- daily tasks (reset 6 PM IST) ---------- */
 function owEnsureDaily(){
@@ -7673,7 +8740,7 @@ function owEvent(name,amt){
 function owOnStart(){
   if(owEnsureDaily()){
     setTimeout(function(){
-      showToast('Fresh daily tasks','Three new ones on the Sunday board (M). They reset at 6 PM IST.',5200);
+      showToast('Fresh daily tasks','Three new ones on the Sunday board (N). They reset at 6 PM IST.',5200);
     },6800);
   }
 }
@@ -7738,14 +8805,33 @@ function owObjectiveArrive(o){
     /* goMoon fires from the portal itself; objective clears in owTick */
   }
 }
-function owMapObjective(g,mx,mz,W,moon){
+function owMapObjective(g,mx,mz,W,moon,detail,fx,fy){
   var o=OW.objective;
   if(!o)return;
   if(!!o.moon!==!!moon)return;
-  var pulse=0.02+0.006*Math.sin(performance.now()/240);
-  g.fillStyle='#3ec8e8';
-  g.beginPath();g.arc(mx(o.x),mz(o.z),W*pulse,0,7);g.fill();
-  g.strokeStyle='#ffffff';g.lineWidth=Math.max(1,W*0.007);g.stroke();
+  var x=mx(o.x),y=mz(o.z);
+  var pulse=0.5+0.5*Math.sin(performance.now()/240);
+  if(detail&&typeof fx==='number'){
+    g.strokeStyle='rgba(62,200,232,.75)';g.lineWidth=Math.max(1.6,W*0.004);
+    g.setLineDash([W*0.016,W*0.012]);
+    g.beginPath();g.moveTo(fx,fy);g.lineTo(x,y);g.stroke();g.setLineDash([]);
+  }
+  var r=W*(detail?0.022:0.036);
+  g.beginPath();g.arc(x,y,r*(1.55+0.4*pulse),0,7);
+  g.strokeStyle='rgba(62,200,232,'+(0.9-0.45*pulse)+')';
+  g.lineWidth=Math.max(1.6,W*0.006);g.stroke();
+  g.beginPath();g.arc(x,y,r,0,7);
+  g.fillStyle='#3ec8e8';g.fill();
+  g.strokeStyle='#ffffff';g.lineWidth=Math.max(1.6,W*0.005);g.stroke();
+  g.font='800 '+Math.round(r*1.25)+'px system-ui,sans-serif';
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#08303e';
+  g.fillText('★',x,y+r*0.06);
+  if(detail&&o.title){
+    g.font='800 '+Math.round(W*0.025)+'px system-ui,sans-serif';
+    g.lineWidth=Math.max(2,W*0.006);g.strokeStyle='rgba(8,12,16,.78)';
+    g.strokeText(o.title,x,y-r-W*0.026);
+    g.fillStyle='#aee8ff';g.fillText(o.title,x,y-r-W*0.026);
+  }
 }
 
 /* ---------- interact: tapri, pump, people, home ---------- */
@@ -7840,6 +8926,14 @@ function owFindInteract(){
   function dist(x,z){var dx=focus.x-x,dz=focus.z-z;return Math.sqrt(dx*dx+dz*dz);}
   var slow=state==='foot'||Math.abs(bikeSpeed)<3.5;
   if(!slow)return null;
+  if(OW.fuel<=0&&distToBike()<9&&dist(OW_PUMP.x,OW_PUMP.z)>=8.5)
+    return OW.rescue
+      ?{label:'Petrol coming · '+Math.max(1,Math.ceil((OW.rescue.until-performance.now())/1000))+'s',fn:owCallPetrol}
+      :{label:'Call garage for petrol · '+owRescueCost()+'c · G',fn:owCallPetrol};
+  var talkNpc=owNearestNPC(state==='foot'?5.5:7.5);
+  if(talkNpc&&OW_TALK[talkNpc.role])
+    return {label:'Talk to '+talkNpc.name+' · G',
+      fn:(function(n){return function(){owOpenDialogue(n);};})(talkNpc)};
   if(dist(OW_TAPRI.x,OW_TAPRI.z)<7)
     return {label:(OW.objective&&OW.objective.id==='chai'&&OW.objective.stage==='pickup')
       ?'Pick up chai · G':'Cutting chai 10c · G',fn:owBuyChai};
@@ -8149,11 +9243,13 @@ function owRenderBoard(){
   owSection(body,'Together');
   owRow(body,'Pillion passenger','A passenger on the back seat (B). Slightly slower, much better company.',
     OW.pillion?'On':'Off','',function(){owTogglePillion();owRenderBoard();});
+  owRow(body,'🐱 Cat buddy — Billi','Rides in your backpack on the bike, hops out and trots after you on foot, waits by the bike while you fly (K).',
+    OW.cat?'Along':'Bring her','',function(){owToggleCat(true);});
   owRow(body,'Voice chat','In Ride together: both riders tap Voice and allow the mic. Peer-to-peer, no account.',
     OW.voice.on?(OW.voice.muted?'Muted':'Talking'):'Off','',
     function(){owToggleVoice();setTimeout(owRenderBoard,600);});
   var note=document.createElement('p');note.className='ow-note';
-  note.textContent='Keys: M board · G interact (chai, petrol) · V photo · B pillion · R weather · C camera. '+
+  note.textContent='Keys: M big map · N board · G talk / interact · V photo · B pillion · K cat · R weather · C camera. People greet you when you ride up — G to talk back, options included. '+
     'Chai tapri and petrol pump are in town on Sinhagad Road; Khadakwasla Lake is east of town.';
   body.appendChild(note);
   if(card)card.scrollTop=scroll;
@@ -8307,7 +9403,8 @@ function owTick(dt,tNow){
     if(npc.role==='chaiwala'){
       c.armR.rotation.x=-0.9+Math.sin(tNow*3.2)*0.22;   /* stirring the chai */
       c.armL.rotation.x=-0.25;
-    }else if(near&&(npc.role==='pump'||npc.role==='guard'||npc.role==='fisher')){
+      if(near)c.group.rotation.y=Math.atan2(dx,dz);
+    }else if(near){
       c.armR.rotation.z=-2.5+Math.sin(tNow*6)*0.45;     /* wave */
       c.armR.rotation.x=0;
       c.group.rotation.y=Math.atan2(dx,dz);
@@ -8347,7 +9444,7 @@ function owTick(dt,tNow){
       if(o.elapsed!=null)o.elapsed+=dt;
       if(o.timer<=0&&o.id==='chai'){
         owClearObjective();
-        showToast('Chai went cold','The Beach Shack waited, the chai did not. Start the mission again from the board (M).',5200);
+        showToast('Chai went cold','The Beach Shack waited, the chai did not. Start the mission again from the board (N).',5200);
         o=null;
       }
     }
@@ -8394,6 +9491,9 @@ function owTick(dt,tNow){
   }
   /* pillion rides only when the rider does */
   if(OW.pillionObj&&riderObj)OW.pillionObj.visible=riderObj.group.visible;
+  owCatTick(dt,tNow);
+  owFishTick(dt,tNow,focus);
+  owNpcTalkTick(dt,tNow);
   /* voice: call them once we know their peer id */
   if(OW.voice.on&&!OW.voice.call&&mpConnected)owVoiceCallRemote();
   /* garage petrol delivery on its way */
@@ -8433,7 +9533,7 @@ function owTick(dt,tNow){
   if(owDailyCheckT<=0){
     owDailyCheckT=20;
     if(owEnsureDaily()&&state!=='garage')
-      showToast('Fresh daily tasks','6 PM IST — three new tasks on the Sunday board (M).',5200);
+      showToast('Fresh daily tasks','6 PM IST — three new tasks on the Sunday board (N).',5200);
   }
 }
 
@@ -8444,6 +9544,7 @@ $('board-close').addEventListener('click',owCloseBoard);
 $('set-weather').addEventListener('click',function(){owCycleWeather();syncSettingsUI();});
 $('set-photo').addEventListener('click',function(){closeSettings();owEnterPhoto();});
 $('set-pillion').addEventListener('click',function(){owTogglePillion();syncSettingsUI();});
+$('set-cat').addEventListener('click',function(){owToggleCat();});
 $('btn-interact').addEventListener('click',function(){ensureAudio();owDoInteract();});
 $('mp-voice').addEventListener('click',function(){ensureAudio();owToggleVoice();});
 $('photo-snap').addEventListener('click',owSnap);
@@ -8728,6 +9829,7 @@ function frame(now){
     if(renderer.shadowMap.enabled&&frameTick%TIER.shadowEvery===0)
       renderer.shadowMap.needsUpdate=true;
     if(gradePass&&gradePass.enabled)gradePass.uniforms.uTime.value=tNow;
+    updateMirrors();
     renderFrame();
     if(!loaderHidden&&isSoftwareGL)hideLoader();
   }catch(err){
