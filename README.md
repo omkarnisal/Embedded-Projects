@@ -13,3 +13,4 @@ signal layouts, motor commutation, battery estimation, shop-floor sims.
 |---|---|---|
 | 1 | [can-decoder-sim](day01-can-decoder-sim/) | Decodes raw CAN frames (engine/battery/TPMS) into rpm, speed, temp, SOC… with a fake bus feeding it |
 | 2 | [electronics-lab](day02-electronics-lab/) | Interactive electronics lab game: breadboard, components, 13 microcontrollers, Arduino-style code, live circuit sim |
+| 3 | [bldc-foc-sim](day03-bldc-foc-sim/) | BLDC field-oriented control sim: d-q model, speed + current PI loops, load disturbance, live dashboard |

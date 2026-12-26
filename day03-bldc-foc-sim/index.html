@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>day 3 — BLDC FOC sim</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;max-width:860px;margin:28px auto;padding:0 18px}
+a{color:#58a6ff}.muted{color:#8b949e}.card{border:1px solid #30363d;border-radius:12px;padding:16px;margin:14px 0;background:#161b22}
+label{display:block;margin:10px 0 4px;font-size:14px}input[type=range]{width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:10px}.stat b{font-size:22px;display:block}
+button{background:#238636;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-size:14px;margin-right:8px}
+button.alt{background:#30363d}canvas{width:100%;height:auto;display:block}
+</style></head><body>
+<h1>day 3 — BLDC FOC sim</h1>
+<p class="muted">field-oriented control of a brushless motor, same maths as the python model in this folder.
+speed loop asks for torque current (iq), current loops hold flux current (id) at zero, so every amp makes torque.
+drag the throttle, then drop a load on the shaft and watch it fight back.</p>
+
+<div class="card">
+<label>target speed: <b id="rpmLabel">3000</b> rpm</label>
+<input type="range" id="target" min="0" max="6000" step="50" value="3000">
+<label>load torque: <b id="loadLabel">0.00</b> N·m</label>
+<input type="range" id="load" min="0" max="0.35" step="0.01" value="0">
+<p><button id="hit">drop 0.12 N·m load</button><button class="alt" id="reset">reset</button></p>
+<div class="grid">
+<div class="stat"><span class="muted">speed</span><b id="sRpm">0 rpm</b></div>
+<div class="stat"><span class="muted">iq (torque)</span><b id="sIq">0 A</b></div>
+<div class="stat"><span class="muted">id (flux)</span><b id="sId">0 A</b></div>
+<div class="stat"><span class="muted">torque</span><b id="sTq">0 N·m</b></div>
+</div></div>
+
+<div class="card"><canvas id="plot" width="800" height="260"></canvas>
+<p class="muted">green = speed vs target (dashed) · orange = iq · last ~6 seconds</p></div>
+
+<div class="card"><canvas id="phases" width="800" height="180"></canvas>
+<p class="muted">three phase currents ia/ib/ic — FOC keeps them sinusoidal, 120° apart, amplitude = iq</p></div>
+
+<p class="muted"><a href="https://github.com/omkarnisal/Embedded-Projects/tree/main/day03-bldc-foc-sim">code + tests on github</a> · <a href="../">all builds</a></p>
+
+<script>
+// Same plant + controllers as foc_sim.py
+const M={R:0.35,L:0.00045,lam:0.0085,pp:7,J:0.00012,B:0.00008,vbus:48};
+const KT=1.5*M.pp*M.lam;
+let st;
+function reset(){st={id:0,iq:0,wm:0,theta:0,iD:0,iQ:0,iS:0,hist:[],ph:[]};}
+reset();
+const bw=2*Math.PI*800, kpI=M.L*bw, kiI=M.R*bw;
+function pi(kp,ki,err,dt,lo,hi,key){st[key]+=err*dt;let o=kp*err+ki*st[key];
+  const c=Math.max(lo,Math.min(hi,o)); if(c!==o)st[key]-=err*dt; return c;}
+function step(targetRpm,load,dt){
+  const we=M.pp*st.wm, rpm=st.wm*60/(2*Math.PI);
+  const iqRef=pi(0.006,0.25,targetRpm-rpm,dt,-18,18,'iS');
+  let vd=pi(kpI,kiI,-st.id,dt,-M.vbus,M.vbus,'iD')-we*M.L*st.iq;
+  let vq=pi(kpI,kiI,iqRef-st.iq,dt,-M.vbus,M.vbus,'iQ')+we*M.L*st.id+we*M.lam;
+  const vm=Math.hypot(vd,vq),vmax=M.vbus/Math.sqrt(3);
+  if(vm>vmax){vd*=vmax/vm;vq*=vmax/vm;}
+  st.id+=dt*(vd-M.R*st.id+we*M.L*st.iq)/M.L;
+  st.iq+=dt*(vq-M.R*st.iq-we*M.L*st.id-we*M.lam)/M.L;
+  st.wm+=dt*(KT*st.iq-load-M.B*st.wm)/M.J;
+  st.theta=(st.theta+dt*M.pp*st.wm)%(2*Math.PI);
+}
+const $=id=>document.getElementById(id);
+$('target').oninput=e=>$('rpmLabel').textContent=e.target.value;
+$('load').oninput=e=>$('loadLabel').textContent=(+e.target.value).toFixed(2);
+$('hit').onclick=()=>{$('load').value=0.12;$('loadLabel').textContent='0.12';};
+$('reset').onclick=reset;
+function draw(cv,series,ymax,labels){
+  const c=$(cv),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  x.strokeStyle='#30363d';x.beginPath();x.moveTo(0,c.height/2);x.lineTo(c.width,c.height/2);x.stroke();
+  series.forEach((s,i)=>{x.strokeStyle=s.color;x.lineWidth=2;
+    if(s.dash)x.setLineDash([5,5]);else x.setLineDash([]);
+    x.beginPath();s.data.forEach((v,j)=>{const px=j/(s.data.length-1||1)*c.width;
+      const py=c.height/2-(v/ymax)*(c.height/2-8);j?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();});
+  x.setLineDash([]);
+}
+let frame=0;
+function tick(){
+  const target=+$('target').value, load=+$('load').value, dt=50e-6;
+  for(let k=0;k<333;k++)step(target,load,dt);          // ~1/60 s of sim per frame
+  const rpm=st.wm*60/(2*Math.PI);
+  st.hist.push({rpm,target,iq:st.iq}); if(st.hist.length>360)st.hist.shift();
+  const a=st.iq*Math.cos(st.theta-Math.PI/2);          // phase currents from iq, id=0
+  st.ph.push({ia:st.iq*Math.sin(st.theta),ib:st.iq*Math.sin(st.theta-2*Math.PI/3),ic:st.iq*Math.sin(st.theta+2*Math.PI/3)});
+  if(st.ph.length>240)st.ph.shift();
+  if(frame++%4===0){
+    $('sRpm').textContent=Math.round(rpm)+' rpm';
+    $('sIq').textContent=st.iq.toFixed(2)+' A';
+    $('sId').textContent=st.id.toFixed(3)+' A';
+    $('sTq').textContent=(KT*st.iq).toFixed(3)+' N·m';
+    draw('plot',[{data:st.hist.map(h=>h.rpm-3000),color:'#3fb950'},
+                 {data:st.hist.map(h=>h.target-3000),color:'#8b949e',dash:1},
+                 {data:st.hist.map(h=>h.iq*700),color:'#d29922'}],3200);
+    const im=Math.max(1,...st.ph.map(p=>Math.abs(p.ia)));
+    draw('phases',[{data:st.ph.map(p=>p.ia),color:'#f85149'},
+                   {data:st.ph.map(p=>p.ib),color:'#3fb950'},
+                   {data:st.ph.map(p=>p.ic),color:'#58a6ff'}],im*1.15);
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+</script></body></html>
