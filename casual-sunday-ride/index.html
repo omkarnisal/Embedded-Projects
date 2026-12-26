@@ -581,7 +581,7 @@
       The <b>Tiger</b> is an ADV — grass costs it nothing: same speed, same grip as tarmac. The Ronin copes, the H2R hates it.<br>
       <b>Moon portal</b> at the south end of town — ride through for a low-gravity lap, portal back behind you.<br>
       <b>South Beach</b> is off the coast-road bend before the beach shacks — your beach house, pier and volleyball net, first stop on the route. Past the night camp the road keeps climbing to <b>Snow Point</b>: snow banks, a cabin and a frozen pond above the hill station.<br>
-      <b>Open world</b> — <b>M</b> big map (or tap the minimap): every place marked, dashed line to your mission. <b>N</b> Sunday board: missions + five <b>heavy tasks</b> (snow delivery, moon lap race, plane check, beach party, ghat night run — Billi accessories as rewards), five daily tasks resetting <b>6 PM IST</b>, coins, location shops (garage / beach house / Moon stalls). <b>G</b> interact: cutting chai at the Sinhagad Road tapri, petrol at <b>HP</b> (town), <b>Shell</b> (coast) and <b>Jio</b> (hill station) pumps (watch the fuel gauge — rain makes tarmac slippery, fog swallows the ghat). Tank dry in the middle of nowhere? Stop by the bike and <b>G</b> calls the garage — full tank delivered in a few seconds at double the pump price; if you cannot pay, the rest is udhaar, deducted from your next earnings. <b>V</b> photo mode, <b>B</b> pillion (near your multiplayer partner = their backseat; <b>G</b> hug / pillion hug), <b>R</b> weather. <b>Cars too</b> — 911, M8, Mercedes SUV EV, Rolls Royce in the garage, all unlocked, interior view on C. <b>Race track</b>: orange portal by the airport — F1 cars only, all 10 team liveries, free laps or live race with friends. Crashes hurt (❤️ HP) and can throw you off; hospital is south of town. Benches everywhere — <b>G</b> to sit. Snow on foot — <b>G</b> for skis. <b>People</b> greet you when you ride up — Raju at the tapri, Bhau at the pump, Meera the lifeguard, Kaka Joseph on the pier, Rosa aunty at the Beach Shack, Tenzin at camp — <b>G</b> to talk back with dialogue options (chai and petrol live in their chats too). <b>K</b> brings Billi the cat: backpack on the bike, hops out and follows you on foot. Fish leap out of the sea all along the coast. Progress saves on this device. Voice chat lives in Ride together — both riders tap Voice and allow the mic.<br>
+      <b>Open world</b> — <b>M</b> big map (or tap the minimap): every place marked, dashed line to your mission. <b>N</b> Sunday board: missions + five <b>heavy tasks</b> (snow delivery, moon lap race, plane check, beach party, ghat night run — Billi accessories as rewards), five daily tasks resetting <b>6 PM IST</b>, coins, location shops (garage / beach house / Moon stalls). <b>G</b> interact: cutting chai at the Sinhagad Road tapri, petrol at <b>HP</b> (town), <b>Shell</b> (coast) and <b>Jio</b> (hill station) pumps (watch the fuel gauge — rain makes tarmac slippery, fog swallows the ghat). Tank dry in the middle of nowhere? Stop by the bike and <b>G</b> calls the garage — full tank delivered in a few seconds at double the pump price; if you cannot pay, the rest is udhaar, deducted from your next earnings. <b>V</b> photo mode, <b>B</b> pillion (near your multiplayer partner = their backseat; <b>G</b> hug / pillion hug), <b>R</b> weather. <b>Cars too</b> — 911, M8, Mercedes SUV EV, Rolls Royce in the garage, all unlocked, interior view on C. <b>Race track</b>: 🏎 F1 Race portal just southwest of Sunday Airport, outside the airport gate (pulsing orange marker on the map, tall orange beacon + signposts in the world; exit the gate and turn left/south) — F1 cars only, all 10 team liveries, free laps or live race with friends. Crashes hurt (❤️ HP) and can throw you off; hospital is south of town. Benches everywhere — <b>G</b> to sit. Snow on foot — <b>G</b> for skis. <b>People</b> greet you when you ride up — Raju at the tapri, Bhau at the pump, Meera the lifeguard, Kaka Joseph on the pier, Rosa aunty at the Beach Shack, Tenzin at camp — <b>G</b> to talk back with dialogue options (chai and petrol live in their chats too). <b>K</b> brings Billi the cat: backpack on the bike, hops out and follows you on foot. Fish leap out of the sea all along the coast. Progress saves on this device. Voice chat lives in Ride together — both riders tap Voice and allow the mic.<br>
       Pune corner: Sinhagad Road through town, Khadakwasla Lake east of town, Lonavala sign at the garage gate. And on the Moon… look north.
     </div>
     <button class="set-btn wide" id="set-close" type="button">Back to the ride</button>
@@ -648,10 +648,11 @@
       <span>&#10052;&#65039; Snow Point</span>
       <span>&#9978; Night Camp</span>
       <span>&#127769; Moon portal</span>
+      <span>&#127950; F1 Race portal</span>
       <span>&#128247; Photo spot</span>
       <span><i class="lg-friend"></i>Friend</span>
     </div>
-    <p class="ow-note" id="bigmap-note">Press <b>M</b> or tap outside to close &middot; <b>N</b> opens the missions board. The dashed line points at your current mission.</p>
+    <p class="ow-note" id="bigmap-note">&#127950; <b>F1 Race portal</b> is the pulsing orange marker just <b>southwest of Sunday Airport</b>, outside the airport gate &mdash; exit the gate, turn left (south), follow the orange beacon. Press <b>M</b> or tap outside to close &middot; <b>N</b> opens the missions board. The dashed line points at your current mission.</p>
   </div>
 </div>
 
@@ -7421,7 +7422,9 @@ function buildMapBase(moon,W,H,detail){
   pin(mx(earthPortal.x),mz(earthPortal.z),'🌙','#1d7ea8',pr);
   OW_PUMPS.forEach(function(pu){pin(mx(pu.x),mz(pu.z),'⛽','#b3402f',pr);});
   pin(mx(128),mz(818),'✚','#b3402f',pr);
-  pin(mx(256),mz(724),'🏎','#d96c2a',pr);
+  /* F1 race portal (256,724 = OW_RACE.portalX/Z): bigger pin; the pulsing
+     ring + labelled pill are drawn live in drawMap so YOU can't hide it */
+  pin(mx(256),mz(724),'🏎','#e85d04',pr*1.45);
   pin(mx(OW_TAPRI.x),mz(OW_TAPRI.z),'☕','#a8781e',pr);
   if(detail){
     pin(mx(GARAGE.x),mz(GARAGE.z),'🔧','#5a4a8a',pr);
@@ -7436,7 +7439,8 @@ function buildMapBase(moon,W,H,detail){
     label('Chai tapri',mx(OW_TAPRI.x)-off,mz(OW_TAPRI.z),ls,'#ffe3a0','right');
     label('Garage',mx(GARAGE.x)-W*0.078,mz(GARAGE.z)-W*0.036,ls,'#d8ccff');
     label('Hospital',mx(128)+off,mz(818),ls,'#ffb0a0','left');
-    label('Race portal',mx(256)+off,mz(724),ls,'#ffcf99','left');
+    /* no static 'Race portal' label here: it sat under the apron/YOU marker.
+       drawMap draws a bold pill south of the airport with a leader line. */
     label('Beach Shack',mx(-238)+off*0.8,mz(196),ls,'#f5efe4','left');
     label('Lighthouse Point',mx(-292)+off*0.8,mz(-150),ls,'#f5efe4','left');
     label('Ghat Viewpoint',mx(204)+off*0.8,mz(-396),ls,'#f5efe4','left');
@@ -7581,6 +7585,49 @@ function drawMap(cv,detail){
   owMapObjective(g,mx,mz,W,false,detail,mx(focus.x),mz(focus.z));
   if(typeof mpRemotePos!=='undefined'&&mpRemotePos)
     drawFriendMarker(g,mx(mpRemotePos.x),mz(mpRemotePos.z),W,detail);
+  /* F1 race portal beacon: pulsing rings + (big map) a bold pill label
+     south of the airport with a leader line, so it stays readable even
+     when YOU are standing on the apron right next to it. */
+  (function(){
+    var px=mx(256),py=mz(724);
+    var pulse=0.5+0.5*Math.sin(performance.now()/260);
+    var rr=W*(detail?0.026:0.045);
+    g.beginPath();g.arc(px,py,rr*(1.55+0.45*pulse),0,7);
+    g.strokeStyle='rgba(255,122,26,'+(0.95-0.45*pulse)+')';
+    g.lineWidth=Math.max(2,W*0.007);g.stroke();
+    g.beginPath();g.arc(px,py,rr*1.35,0,7);
+    g.strokeStyle='rgba(255,255,255,.95)';
+    g.lineWidth=Math.max(1.6,W*0.005);g.stroke();
+    g.beginPath();g.arc(px,py,rr,0,7);
+    g.fillStyle='#e85d04';g.fill();
+    g.lineWidth=Math.max(2,W*0.006);g.strokeStyle='#ffffff';g.stroke();
+    g.font=Math.round(rr*1.25)+'px system-ui,sans-serif';
+    g.textAlign='center';g.textBaseline='middle';
+    g.fillText('🏎',px,py+rr*0.06);
+    if(detail){
+      var txt='🏎 F1 RACE PORTAL';
+      g.font='800 '+Math.round(W*0.03)+'px system-ui,sans-serif';
+      var tw=g.measureText(txt).width+W*0.036,th=W*0.052;
+      var lx=px+W*0.018,ly=py+W*0.082;
+      lx=Math.max(tw/2+W*0.008,Math.min(W-tw/2-W*0.008,lx));
+      ly=Math.min(H-th/2-W*0.008,ly);
+      g.beginPath();g.moveTo(px,py+rr*1.2);g.lineTo(lx,ly-th/2);
+      g.strokeStyle='rgba(255,150,60,.95)';
+      g.lineWidth=Math.max(2,W*0.005);g.stroke();
+      g.beginPath();g.arc(px,py+rr*1.2,W*0.006,0,7);
+      g.fillStyle='#ffb35c';g.fill();
+      g.save();
+      g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=W*0.012;g.shadowOffsetY=W*0.004;
+      g.beginPath();
+      if(g.roundRect)g.roundRect(lx-tw/2,ly-th/2,tw,th,th/2);
+      else g.rect(lx-tw/2,ly-th/2,tw,th);
+      g.fillStyle='rgba(42,18,4,.94)';g.fill();
+      g.shadowColor='transparent';
+      g.lineWidth=Math.max(2,W*0.005);g.strokeStyle='#ff8a2a';g.stroke();
+      g.restore();
+      g.fillStyle='#ffe3bd';g.fillText(txt,lx,ly+W*0.001);
+    }
+  })();
   drawRiderMarker(g,mx(focus.x),mz(focus.z),heading,W,detail);
 }
 function drawFriendMarker(g,x,y,W,detail){
@@ -10099,8 +10146,12 @@ function owInRace(x,z){
     ring.castShadow=false;ring.userData.noSolid=true;
     return ring;
   });
-  /* portals: by the airport + return at the track */
-  function racePortal(x,z,y,label){
+  /* portals: by the airport + return at the track.
+     The airport one sits OUTSIDE the fence, southwest of the apron, so it
+     gets a tall beacon pillar, checkered flags, a big double-sided sign,
+     signposts at the gate/access road and orange ground markers leading
+     to it — visible from the apron, impossible to walk past. */
+  function racePortal(x,z,y,label,sub,beacon){
     var g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
     var ring=mesh(new THREE.TorusGeometry(3.4,0.22,12,44),
       new THREE.MeshStandardMaterial({color:0x2a1408,emissive:0xff7a2a,emissiveIntensity:2.2}),
@@ -10112,16 +10163,73 @@ function owInRace(x,z){
     disc.castShadow=false;disc.userData.noSolid=true;
     [-3.4,3.4].forEach(function(px){
       mesh(new THREE.CylinderGeometry(0.16,0.2,3.8,10),MAT.darkMetal,px,1.9,0,g);});
-    var sign=mesh(new THREE.PlaneGeometry(6.8,1.25),
-      new THREE.MeshStandardMaterial({map:signTex([label],'#2a1408','#ffe3bd'),roughness:0.65,side:THREE.DoubleSide}),
-      0,7.6,0,g);
-    sign.castShadow=false;sign.userData.noSolid=true;
+    /* big sign, readable from both sides (not mirrored) */
+    var signMat=new THREE.MeshStandardMaterial({
+      map:signTex(sub?[label,sub]:[label],'#2a1408','#ffe3bd'),roughness:0.65});
+    var sw=beacon?10.5:6.8,sh=beacon?2.4:1.25;
+    [-1,1].forEach(function(sd){
+      var sign=mesh(new THREE.PlaneGeometry(sw,sh),signMat,0,beacon?8.4:7.6,0.06*sd,g);
+      if(sd<0)sign.rotation.y=Math.PI;
+      sign.castShadow=false;sign.userData.noSolid=true;
+    });
+    mesh(new THREE.BoxGeometry(sw+0.3,sh+0.3,0.09),std(0x2a1408,0.7),
+      0,beacon?8.4:7.6,0,g).userData.noSolid=true;
+    if(beacon){
+      [-4.6,4.6].forEach(function(px){
+        mesh(new THREE.CylinderGeometry(0.14,0.18,8.4,10),MAT.darkMetal,px,4.2,0,g);});
+      /* tall orange light pillar — spot it from the apron / town road */
+      var pillar=mesh(new THREE.CylinderGeometry(1.15,2.4,72,20,1,true),
+        new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:0.15,
+          side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),
+        0,40,0,g);
+      pillar.castShadow=false;pillar.userData.noSolid=true;
+      var pillarCore=mesh(new THREE.CylinderGeometry(0.4,0.9,72,14,1,true),
+        new THREE.MeshBasicMaterial({color:0xffb35c,transparent:true,opacity:0.28,
+          side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),
+        0,40,0,g);
+      pillarCore.castShadow=false;pillarCore.userData.noSolid=true;
+      /* glowing ground ring */
+      var gring=mesh(new THREE.RingGeometry(4.4,5.6,40),
+        new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:0.75,
+          side:THREE.DoubleSide,depthWrite:false}),0,0.09,0,g);
+      gring.rotation.x=-Math.PI/2;gring.castShadow=false;gring.userData.noSolid=true;
+      /* checkered flags flanking the portal */
+      var checkerTex=canvasTex(128,80,function(c,w,h){
+        for(var fy=0;fy<5;fy++)for(var fx=0;fx<8;fx++){
+          c.fillStyle=(fx+fy)%2?'#14161a':'#f4f1ea';
+          c.fillRect(fx*w/8,fy*h/5,w/8,h/5);
+        }
+      });
+      [-5.8,5.8].forEach(function(px){
+        mesh(new THREE.CylinderGeometry(0.07,0.09,7.2,8),MAT.darkMetal,px,3.6,0,g);
+        var flag=mesh(new THREE.PlaneGeometry(2.5,1.55),
+          new THREE.MeshStandardMaterial({map:checkerTex,roughness:0.8,side:THREE.DoubleSide}),
+          px+(px<0?-1.28:1.28),6.35,0,g);
+        flag.castShadow=false;flag.userData.noSolid=true;
+      });
+    }
     var lamp=new THREE.PointLight(0xff8a3c,40,30,1.8);
     lamp.position.set(0,3.6,0);g.add(lamp);
     return g;
   }
-  racePortal(OW_RACE.portalX,OW_RACE.portalZ,heightAt(OW_RACE.portalX,OW_RACE.portalZ),'🏎 RACE TRACK');
+  racePortal(OW_RACE.portalX,OW_RACE.portalZ,heightAt(OW_RACE.portalX,OW_RACE.portalZ),
+    'F1 RACE PORTAL','🏎 ride through · F1 only',true);
   racePortal(OW_RACE.retX,OW_RACE.retZ,gy,'✈ BACK TO AIRPORT');
+  /* wayfinding: signposts + orange ground markers from the airport gate
+     (fence x=276, gate z 676-700) west then south to the portal */
+  roadSign(240,674,-Math.PI/2,
+    signTex(['🏎 F1 RACE PORTAL','turn right · just south'],'#2a1408','#ffe3bd'),
+    8.6,2.4,heightAt(240,674));
+  roadSign(269,707,Math.PI/2,
+    signTex(['← F1 RACE PORTAL','out the gate · turn left'],'#2a1408','#ffe3bd'),
+    8.6,2.4,heightAt(269,707));
+  [[274,688],[266,688],[258,692],[256,700],[256,708],[256,716]].forEach(function(mp){
+    var dot=mesh(new THREE.CircleGeometry(1.05,20),
+      new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:0.85,
+        side:THREE.DoubleSide,depthWrite:false}),
+      mp[0],heightAt(mp[0],mp[1])+0.09,mp[1],scene);
+    dot.rotation.x=-Math.PI/2;dot.castShadow=false;dot.userData.noSolid=true;
+  });
 })();
 function owRaceTeleport(toTrack){
   OW.portalCoolRace=performance.now()+3500;
