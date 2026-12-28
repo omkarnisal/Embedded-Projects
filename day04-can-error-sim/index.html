@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>day 4 — can error handling / bus-off sim</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;max-width:760px;margin:32px auto;padding:0 18px}
+a{color:#58a6ff}.muted{color:#8b949e}
+.card{border:1px solid #30363d;border-radius:10px;padding:16px;margin:14px 0;background:#161b22}
+button{background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:8px 12px;margin:4px 4px 4px 0;cursor:pointer}
+button:hover{border-color:#58a6ff}button:disabled{opacity:.45;cursor:default}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-weight:600}
+.active{background:#1a3a24;color:#3fb950}.passive{background:#3a321a;color:#d29922}.off{background:#3a1a1a;color:#f85149}
+.bar{height:14px;background:#21262d;border-radius:7px;overflow:hidden;margin:4px 0 10px}
+.fill{height:100%;transition:width .25s}
+#tecFill{background:#f85149}#recFill{background:#d29922}
+#log{font-family:ui-monospace,monospace;font-size:13px;white-space:pre-wrap;max-height:180px;overflow:auto}
+canvas{width:100%;height:140px;background:#0d1117;border:1px solid #30363d;border-radius:8px}
+</style></head><body>
+<h1>day 4 — can error handling sim</h1>
+<p class="muted">day 1 was decoding can frames. this is what happens when frames keep failing:
+the node counts its own errors (tec / rec) and the bus slowly shuts it out —
+error-active → error-passive → bus-off. break it, then let it recover.</p>
+
+<div class="card">
+  <p>node: <b>powertrain-ecu</b> &nbsp;<span id="badge" class="badge active">error-active</span></p>
+  <p>tec (transmit errors) <b id="tecVal">0</b> / 256 to bus-off</p>
+  <div class="bar"><div id="tecFill" class="fill" style="width:0%"></div></div>
+  <p>rec (receive errors) <b id="recVal">0</b> / 128 to error-passive</p>
+  <div class="bar"><div id="recFill" class="fill" style="width:0%"></div></div>
+  <canvas id="chart" width="700" height="140"></canvas>
+  <p class="muted">tec history — 128 = error-passive, 256 = bus-off</p>
+</div>
+
+<div class="card">
+  <button id="txOk">send frame ✓</button>
+  <button id="txErr">send frame ✗ (tx error, tec +8)</button>
+  <button id="rxErr">bad frame received (rec +1)</button>
+  <button id="burst">broken transceiver: 10 tx errors</button>
+  <button id="recover" disabled>bus goes quiet (128×11 recessive bits)</button>
+  <button id="reset">reset</button>
+  <p id="note" class="muted">try: hit tx error 16 times → error-passive. 32 times → bus-off, and it cant send anything till the bus goes quiet.</p>
+</div>
+
+<div class="card"><div id="log"></div></div>
+<p class="muted"><a href="../">← all builds</a> · <a href="https://github.com/omkarnisal/Embedded-Projects/tree/main/day04-can-error-sim">code on github</a></p>
+
+<script>
+let tec=0, rec=0, hist=[0];
+const $=id=>document.getElementById(id);
+const state=()=> tec>=256 ? "bus-off" : (tec>=128||rec>=128) ? "error-passive" : "error-active";
+function log(m){ $("log").textContent = m+"\n"+$("log").textContent; }
+function draw(){
+  const s=state(), b=$("badge");
+  b.textContent=s; b.className="badge "+(s==="bus-off"?"off":s==="error-passive"?"passive":"active");
+  $("tecVal").textContent=tec; $("recVal").textContent=rec;
+  $("tecFill").style.width=Math.min(100,tec/256*100)+"%";
+  $("recFill").style.width=Math.min(100,rec/128*100)+"%";
+  $("recover").disabled = s!=="bus-off";
+  $("txOk").disabled = $("txErr").disabled = $("burst").disabled = s==="bus-off";
+  const c=$("chart"),x=c.getContext("2d"); x.clearRect(0,0,c.width,c.height);
+  x.strokeStyle="#30363d"; [128,256].forEach(v=>{const y=c.height-8-(v/270)*(c.height-16);
+    x.beginPath();x.moveTo(0,y);x.lineTo(c.width,y);x.stroke();
+    x.fillStyle="#8b949e";x.fillText(v,4,y-3);});
+  x.strokeStyle="#f85149";x.lineWidth=2;x.beginPath();
+  hist.forEach((v,i)=>{const px=hist.length<2?0:i/(hist.length-1)*(c.width-10)+5;
+    const py=c.height-8-(Math.min(v,270)/270)*(c.height-16);
+    i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.stroke();
+}
+function step(msg){ hist.push(tec); if(hist.length>120)hist.shift(); log(msg+"  tec="+tec+" rec="+rec+"  "+state()); draw(); }
+$("txOk").onclick=()=>{ tec=Math.max(0,tec-1); step("tx ok"); };
+$("txErr").onclick=()=>{ tec+=8; step("tx error"); };
+$("rxErr").onclick=()=>{ if(state()==="bus-off"){log("rx ignored, node is bus-off");return;} rec+=1; step("rx error"); };
+$("burst").onclick=()=>{ let n=0; const t=setInterval(()=>{ if(state()==="bus-off"||++n>10){clearInterval(t);return;} tec+=8; step("tx error (burst)"); },220); };
+$("recover").onclick=()=>{ tec=0; rec=0; step("128x11 recessive bits seen, node rejoins"); };
+$("reset").onclick=()=>{ tec=0; rec=0; hist=[0]; $("log").textContent=""; step("reset"); };
+draw(); log("node up, error-active");
+</script></body></html>
