@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>day 5 — buck converter sim</title>
+<style>body{font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;max-width:760px;margin:32px auto;padding:0 18px}a{color:#58a6ff}.muted{color:#8b949e}label{display:block;margin:12px 0 2px;font-size:14px}input[type=range]{width:100%}canvas{width:100%;background:#161b22;border:1px solid #30363d;border-radius:10px}.stats{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0;font-size:15px}.stats b{color:#58a6ff}button{background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:8px 14px;cursor:pointer;margin:8px 8px 0 0}</style></head>
+<body>
+<h1>day 5 — buck converter sim</h1>
+<p class="muted">12v car rail down to 5v logic. the switch chops, the inductor smooths current, the cap smooths voltage, a pi loop holds 5v when things move. drag the sliders, then double the load and watch it recover.</p>
+<canvas id="c" width="720" height="280"></canvas>
+<div class="stats"><span>vout <b id="vout"></b></span><span>duty <b id="duty"></b></span><span>ripple i <b id="ri"></b></span><span>mode <b id="mode"></b></span></div>
+<label>vin <span id="vinv"></span>v</label><input id="vin" type="range" min="7" max="24" step="0.5" value="12">
+<label>load <span id="loadv"></span> a (at 5v)</label><input id="load" type="range" min="0.05" max="3" step="0.05" value="1">
+<label>inductor <span id="lv"></span> uh</label><input id="l" type="range" min="10" max="150" step="1" value="47">
+<label>switching freq <span id="fv"></span> khz</label><input id="f" type="range" min="50" max="600" step="10" value="200">
+<button id="step">double the load</button><button id="reset">reset</button>
+<p class="muted">python model + tests in the repo: <a href="https://github.com/omkarnisal/Embedded-Projects/tree/main/day05-buck-converter-sim">day05-buck-converter-sim</a></p>
+<script>
+const $=id=>document.getElementById(id);
+let extraLoad=1;
+function run(){
+  const vin=+$('vin').value, iLoad=+$('load').value*extraLoad, L=+$('l').value*1e-6, f=+$('f').value*1e3;
+  const vref=5, C=100e-6, rLoad=vref/iLoad, period=1/f, dt=period/20, tEnd=0.01;
+  $('vinv').textContent=vin; $('loadv').textContent=(+$('load').value).toFixed(2); $('lv').textContent=$('l').value; $('fv').textContent=$('f').value;
+  let iL=0,v=0,integ=0,duty=vref/vin; const pts=[];
+  for(let t=0;t<tEnd;t+=dt){
+    if(Math.abs(t%period)<dt){const err=vref-v;integ+=err*period;duty=Math.min(.95,Math.max(.02,vref/vin+0.02*err+60*integ));}
+    const on=(t%period)<duty*period;
+    iL+=((on?vin:0)-v-iL*0.05)/L*dt; if(!on&&iL<0)iL=0;
+    v+=(iL-v/rLoad)/C*dt; pts.push([t,v,iL]);
+  }
+  const tail=pts.filter(p=>p[0]>0.009), avg=tail.reduce((s,p)=>s+p[1],0)/tail.length;
+  const rippleI=(vin-vref)*(vref/vin)/(L*f);
+  $('vout').textContent=avg.toFixed(2)+' v'; $('duty').textContent=(duty*100).toFixed(1)+'%';
+  $('ri').textContent=rippleI.toFixed(2)+' a'; $('mode').textContent=(iLoad>rippleI/2?'CCM':'DCM');
+  const ctx=$('c').getContext('2d'),W=720,H=280;ctx.clearRect(0,0,W,H);
+  const draw=(idx,max,color)=>{ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
+    pts.forEach((p,i)=>{const x=p[0]/tEnd*W,y=H-20-(p[idx]/max)*(H-50);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();};
+  ctx.strokeStyle='#30363d';ctx.setLineDash([5,5]);ctx.beginPath();
+  const y5=H-20-(5/7)*(H-50);ctx.moveTo(0,y5);ctx.lineTo(W,y5);ctx.stroke();ctx.setLineDash([]);
+  draw(1,7,'#58a6ff'); draw(2,4,'#3fb950');
+  ctx.fillStyle='#58a6ff';ctx.fillText('vout (0-7v)',10,16);
+  ctx.fillStyle='#3fb950';ctx.fillText('inductor current (0-4a)',110,16);
+  ctx.fillStyle='#8b949e';ctx.fillText('0        2ms        4ms        6ms        8ms        10ms',10,H-4);
+}
+['vin','load','l','f'].forEach(id=>$(id).addEventListener('input',run));
+$('step').onclick=()=>{extraLoad=extraLoad===1?2:1;$('step').textContent=extraLoad===2?'load doubled — undo':'double the load';run();};
+$('reset').onclick=()=>{extraLoad=1;$('vin').value=12;$('load').value=1;$('l').value=47;$('f').value=200;$('step').textContent='double the load';run();};
+run();
+</script></body></html>
