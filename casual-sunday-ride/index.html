@@ -1414,7 +1414,21 @@ function nearestRoad(x,z){
   for(i=0;i<n;i+=24){dx=x-roadX[i];dz=z-roadZ[i];d=dx*dx+dz*dz;if(d<best){best=d;bi=i;}}
   var lo=Math.max(0,bi-36),hi=Math.min(n-1,bi+36);
   for(i=lo;i<=hi;i++){dx=x-roadX[i];dz=z-roadZ[i];d=dx*dx+dz*dz;if(d<best){best=d;bi=i;}}
-  return {d:Math.sqrt(best),y:roadY[bi],t:bi/(n-1),i:bi};
+  /* interpolate height along the road between samples: returning the
+     nearest sample's y made height stair-step ~0.3 m at a time on the
+     steep ghat, which shook the vehicle and pitch every sample. */
+  var sy=roadY[bi],sd=Math.sqrt(best),st=bi/(n-1);
+  for(var sj=-1;sj<=0;sj++){
+    var ja=bi+sj,jb=ja+1;
+    if(ja<0||jb>=n)continue;
+    var abx=roadX[jb]-roadX[ja],abz=roadZ[jb]-roadZ[ja];
+    var abl=abx*abx+abz*abz;if(abl<1e-6)continue;
+    var tt=clamp(((x-roadX[ja])*abx+(z-roadZ[ja])*abz)/abl,0,1);
+    var px=roadX[ja]+abx*tt,pz=roadZ[ja]+abz*tt;
+    var pd=Math.sqrt((x-px)*(x-px)+(z-pz)*(z-pz));
+    if(pd<=sd+0.001){sd=pd;sy=roadY[ja]+(roadY[jb]-roadY[ja])*tt;st=(ja+tt)/(n-1);}
+  }
+  return {d:sd,y:sy,t:st,i:bi};
 }
 function analyticHeight(x,z){
   var plateauF=smooth(-340,-780,z);
@@ -5990,9 +6004,9 @@ function updateBike(dt){
     var gRear=groundYAt(bikePos.x-fwd.x*0.74,bikePos.z-fwd.z*0.74);
     var groundTarget=(gFront+gRear)/2+0.035;
     if(prevGroundTarget!==null&&Math.abs(groundTarget-prevGroundTarget)<1.2)
-      bikePos.y+=groundTarget-prevGroundTarget;
+      bikePos.y+=clamp(groundTarget-prevGroundTarget,-dt*3.2,dt*3.2);
     prevGroundTarget=groundTarget;
-    bikePos.y=lerp(bikePos.y,groundTarget,1-Math.exp(-dt*16));
+    bikePos.y=lerp(bikePos.y,groundTarget,1-Math.exp(-dt*9));
     if(Math.abs(bikePos.y-groundTarget)>0.6)bikePos.y=groundTarget;
   }
   bikeAccelSmooth=lerp(bikeAccelSmooth,dt>0?(bikeSpeed-prevBikeSpeed)/dt:0,1-Math.exp(-dt*5));
@@ -6140,16 +6154,16 @@ function placeBikeVisual(dt){
   var fwd=V3(Math.sin(bikeHeading),0,Math.cos(bikeHeading));
   /* pitch from the slope under the wheels themselves (not 3 m ahead),
      matched in full so both contact patches stay on the surface */
-  var grade=(groundYAt(bikePos.x+fwd.x*1.15,bikePos.z+fwd.z*1.15)-
-             groundYAt(bikePos.x-fwd.x*1.15,bikePos.z-fwd.z*1.15))/2.3;
+  var grade=(groundYAt(bikePos.x+fwd.x*2.6,bikePos.z+fwd.z*2.6)-
+             groundYAt(bikePos.x-fwd.x*2.6,bikePos.z-fwd.z*2.6))/5.2;
   /* suspension: fork dive under braking, squat under power, surface bob */
   var dive=state==='bike'?clamp(-bikeAccelSmooth*0.006,-0.035,0.055):0;
-  bikeObj.tilt.rotation.x=lerp(bikeObj.tilt.rotation.x,-Math.atan(grade)+dive,1-Math.exp(-dt*11));
+  bikeObj.tilt.rotation.x=lerp(bikeObj.tilt.rotation.x,-Math.atan(grade)+dive,1-Math.exp(-dt*5.5));
   var bobAmp=state==='bike'?clamp(Math.abs(bikeSpeed)/26,0,1)*
-    (surfCache==='grass'?(CFG.bike==='tiger'?0.006:0.02):(surfCache==='asphalt'?0.0035:0.014)):0;
+    (surfCache==='grass'?(CFG.bike==='tiger'?0.003:0.009):(surfCache==='asphalt'?0.0015:0.007)):0;
   /* bob only ever lifts — a downward half-cycle reads as buried tyres */
-  var bobY=(0.5+0.5*Math.sin(performance.now()*0.021))*bobAmp+
-           (0.5+0.5*Math.sin(performance.now()*0.047))*bobAmp*0.5;
+  var bobY=(0.5+0.5*Math.sin(performance.now()*0.011))*bobAmp+
+           (0.5+0.5*Math.sin(performance.now()*0.023))*bobAmp*0.5;
   bikeObj.fork.rotation.y=state==='bike'?steerSmooth*(bikeObj.isCar?0.52:0.34):(bikeObj.isCar?0.10:0.22);
   var spin=bikeSpeed/(bikeObj.wheelR||0.335)*dt;
   shiftFlash=Math.max(0,shiftFlash-dt*2.4);
@@ -6162,7 +6176,7 @@ function placeBikeVisual(dt){
   bikeObj.frontWheel.rotation.x+=spin;bikeObj.rearWheel.rotation.x+=spin;
   bikeObj.stand.rotation.x=lerp(bikeObj.stand.rotation.x,state==='bike'?1.25:0,1-Math.exp(-dt*6));
   bikeObj.stand.rotation.z=0;
-  var idleShake=engineOn&&state==='bike'?Math.sin(performance.now()*0.09)*0.0016*(0.4+rpmFrac):0;
+  var idleShake=engineOn&&state==='bike'?Math.sin(performance.now()*0.05)*0.0007*(0.4+rpmFrac):0;
   bikeObj.tilt.position.y=idleShake+bobY;
   bikeObj.headSpot.intensity=engineOn?darkness*220:0;
   bikeObj.lensMat.emissiveIntensity=engineOn?0.35+darkness*2.6:0.12;
@@ -10969,7 +10983,7 @@ function updateCamera(dt,tNow){
     /* head counter-tilts a little against the lean, like a real rider */
     camera.up.set(0,1,0).lerp(_cv3.set(0,1,0).applyQuaternion(quat),0.82).normalize();
     var vib=(reducedMotion||!motionFx)?0:
-      (engineOn?0.0016+rpmFrac*0.0035:0)+clamp(Math.abs(bikeSpeed)/36,0,1)*0.004;
+      (engineOn?0.0007+rpmFrac*0.0016:0)+clamp(Math.abs(bikeSpeed)/36,0,1)*0.0018;
     camera.position.copy(eyeW).add(shakeOff);
     if(vib>0)camera.position.add(_cv3.set(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(vib));
     camera.lookAt(_cv3.copy(eyeW).add(dirW));
@@ -11014,7 +11028,7 @@ function updateCamera(dt,tNow){
       camPos.add(vehStep);
     chasePrevFocus.copy(focus);chasePrevValid=true;
     if(camPos.distanceTo(desired2)>25)camPos.copy(desired2); /* teleport / respawn */
-    camPos.lerp(desired2,1-Math.exp(-dt*(state==='plane'?4.2:5.6)));
+    camPos.lerp(desired2,1-Math.exp(-dt*(state==='plane'?4.2:4.4)));
     camera.position.copy(camPos).add(shakeOff);
     var lookAhead=state==='plane'?6:2.2+spdFrac*1.5;
     camera.lookAt(focus.x+Math.sin(vehHeading)*lookAhead,
