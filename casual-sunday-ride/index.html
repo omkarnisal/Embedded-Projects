@@ -1494,8 +1494,7 @@ var BUMP_GROUND=false;
     if(z<-320)tmp.lerp(cPine,smooth(-320,-560,z)*0.55);
     if(h<2.4&&x<-205)tmp.lerp(cSand,smooth(2.4,0.6,h)*0.95);
     if(z>352&&z<668&&x<-208)tmp.lerp(cSand,smooth(-208,-254,x)*0.92);  /* south beach */
-    if(rc.d<27)tmp.lerp(rc.y>148?cSnow:(rc.y>14?cRock:cGravel),
-      rc.d<17?0.97:smooth(27,17,rc.d)*0.97);          /* clean dark shoulder, never grass */
+    if(rc.d<14&&rc.y>148)tmp.lerp(cSnow,smooth(14,8,rc.d)*0.95); /* snow meets road up top; grass meets it everywhere else — no tan shoulder band */
     if(inAirport(x,z,-4)){tmp.lerp(cGravel,0.42);tmp.lerp(cLight,0.18);}   /* mown airfield grass */
     if(h>52)tmp.lerp(cRock,smooth(52,120,h)*0.75);
     if(z<-838&&h>146)tmp.lerp(cSnow,smooth(146,172,h)*0.94);           /* snowfield above the hills */
@@ -1552,7 +1551,7 @@ function ribbon(width,yOff,mat,uvScale,skirt,drop,offset){
   var profile=skirt>0
     ?[[-(hw+skirt),-drop,-skirt/width],[-(hw+0.95),-0.30,-0.95/width],
       [-hw,0,0],[hw,0,1],[hw+0.95,-0.30,1+0.95/width],[hw+skirt,-drop,1+skirt/width]]
-    :[[-hw,-0.26,0],[-hw,0,0],[hw,0,1],[hw,-0.26,1]];
+    :[[-hw,-(drop||0.26),0],[-hw,0,0],[hw,0,1],[hw,-(drop||0.26),1]];
   var NP=profile.length;
   for(var i=0;i<=SEG;i++){
     var t=i/SEG,p=roadCurve.getPointAt(t),tan=roadCurve.getTangentAt(t);
@@ -1588,11 +1587,12 @@ var gravelTex=canvasTex(256,256,function(g,w,h){
     g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,rand(30,70),rand(16,36),rand(0,3),0,7);g.fill();}
 },true);
 var BUMP=false;
-ribbon(16.4,0.19,toonMat({map:gravelTex,
-  bumpMap:BUMP?gravelTex:null,bumpScale:0.7,roughness:1,
-  polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),7,5.6,2.8);
-ribbon(11.2,0.30,toonMat({color:0x4b3a75,
-  polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),13,0);
+/* NO gravel shoulder / embankment ribbon: at ghat hairpins its wide
+   skirt folded over itself and laid tan slabs across the tarmac
+   (reported repeatedly). One flat tarmac strip only, its side wall
+   dropping 1.6 m into the terrain so no gap shows at the edge. */
+ribbon(12.0,0.30,toonMat({color:0x4b3a75,
+  polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),13,0,1.6);
 /* crisp painted lines as geometry (never blurry, any distance):
    white edge lines + yellow centre dashes following the curve */
 [-4.95,4.95].forEach(function(off){
@@ -2385,7 +2385,7 @@ var waterfallUni={uTime:{value:0}};
     roadSign(c[0],c[1],c[2],chevTex,3.6,1.8,nr.y);
   });
   roadSign(-6,-322,3.35,signTex(['GHAT BEGINS','hairpins · go easy'],'#7a3324','#ffe3bd'),6.6,2.1,heightAt(-6,-322));
-  roadSign(-214,-262,2.7,signTex(['BEACH ROAD','hill station 14 km'],'#274435','#f2e8d0'),6.6,2.1,4);
+  /* pre-ghat billboard removed: it stood in the middle of the road */
   /* tea stall at the ghat top viewpoint */
   var stall=new THREE.Group();stall.position.set(-150,heightAt(-150,-640),-640);stall.rotation.y=0.7;scene.add(stall);
   mesh(rbox(4.6,2.6,3.6,0.05),std(0xe8d9b8,0.95),0,1.3,0,stall);
@@ -2407,7 +2407,7 @@ var campFireLight=null,campFlames=[];
     var t=0.9+li*0.014,p=roadCurve.getPointAt(Math.min(t,0.995)),tan=roadCurve.getTangentAt(Math.min(t,0.995));
     lampPost(p.x-tan.z*7.4,p.z+tan.x*7.4,p.y);
   }
-  roadSign(96,-756,2.4,signTex(['HILL STATION','night camp →'],'#274435','#f2e8d0'),6.6,2.1,134);
+  roadSign(100,-747,2.4,signTex(['HILL STATION','night camp →'],'#274435','#f2e8d0'),6.6,2.1,134);
   /* camp ground */
   var ground=mesh(new THREE.CylinderGeometry(21,21,0.16,36),std(0x5d6b48,1),CAMP.x,CAMP.y+0.02,CAMP.z,scene);
   ground.castShadow=false;
@@ -2472,7 +2472,7 @@ var snowFall=null,snowFallPos=null;
     toonMat({color:0xe9eef2,roughness:0.95}),S.x,S.y+0.02,S.z,scene);
   pad.castShadow=false;
   roadSign(S.x-9,S.z+8,2.7,signTex(['SNOW POINT','above the hill station'],'#27435e','#eaf2fa'),7.2,2.2,S.y);
-  roadSign(150,-812,2.9,signTex(['SNOW POINT','road continues past camp'],'#27435e','#eaf2fa'),7.2,2.2,heightAt(150,-812));
+  roadSign(156,-820,2.9,signTex(['SNOW POINT','road continues past camp'],'#27435e','#eaf2fa'),7.2,2.2,heightAt(156,-820));
   /* cabin with a smoking chimney */
   var cab=house(S.x+17,S.z-11,-0.7,8.6,7.2,4.0,0xe6dcc8,std(0x5a4632,0.92),
     {porch:true,chimney:true,y:S.y+0.1});
@@ -2618,7 +2618,7 @@ var roadLightMat=toonMat({color:0xffd9a0,
     lampPost(lp.x+lrx/lrl*7.3*side,lp.z+lrz/lrl*7.3*side,lp.y);
   }
   /* speed + warning signs */
-  roadSign(-30,512,2.75,signTex(['40','town limit'],'#f2ead8','#20262e'),2.6,2.6,2.1);
+  roadSign(-23,507,2.75,signTex(['40','town limit'],'#f2ead8','#20262e'),2.6,2.6,2.1);
   roadSign(-196,-300,3.1,signTex(['SLOW','ghat ahead'],'#7a3324','#ffe3bd'),5.4,1.9,heightAt(-196,-300));
   roadSign(150,-724,2.5,signTex(['30','hill station'],'#f2ead8','#20262e'),2.6,2.6,134);
 })();
@@ -5621,13 +5621,12 @@ function groundYAt(x,z){
   if(typeof owInRace==='function'&&owInRace(x,z))return OW_RACE.y;
   var nrG=nearestRoad(x,z);
   var h=heightAt(x,z,nrG);
-  /* road cross-section, matched to the ribbons: tarmac top, a gentle
-     ramp down to the gravel shoulder, then a smooth blend into the
-     grass. No step anywhere — crossing the edge never jumps. */
+  /* road cross-section: flat tarmac top, then a smooth blend into
+     the grass. No shoulder, no step — crossing the edge never jumps. */
   var wsG=roadWidthScale(z),dG=nrG.d/wsG;
-  if(dG<15){
-    var prof=nrG.y+(dG<=5.6?0.30:dG<7.2?lerp(0.30,0.19,(dG-5.6)/1.6):0.19);
-    h=dG<8.2?prof:lerp(prof,h,smooth(8.2,15,dG));
+  if(dG<14){
+    var prof=nrG.y+0.30;
+    h=dG<=6.0?prof:lerp(prof,h,smooth(6.0,14,dG));
   }
   if(x>-278.4&&x<-262.4&&z>465&&z<479)h=Math.max(h,3.16);        /* beach-house deck + floor */
   if(x>-377.5&&x<-301&&z>517.4&&z<522.6)h=Math.max(h,2.34);      /* pier deck */
