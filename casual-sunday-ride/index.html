@@ -5906,7 +5906,8 @@ function updateBike(dt){
   var grade=(hAhead-hBehind)/8;
   var off=spec.offroad;
   /* smoothed throttle + brake so the bike rolls on and off like a real one */
-  throttleSmooth=lerp(throttleSmooth,inp.gas?1:0,1-Math.exp(-dt*(inp.gas?7.5:9)));
+  var drunkLvl=(typeof owDrunkLevel==='function')?owDrunkLevel():0;
+  throttleSmooth=lerp(throttleSmooth,inp.gas?1:0,1-Math.exp(-dt*(inp.gas?7.5:9)/(1+drunkLvl*0.45)));
   brakeSmooth=lerp(brakeSmooth,inp.brake?1:0,1-Math.exp(-dt*10));
   if(engineOn&&throttleSmooth>0.02){
     var accel=spec.accel*Math.max(0,1-Math.pow(Math.max(bikeSpeed,0)/top,3))*throttleSmooth*
@@ -5944,7 +5945,7 @@ function updateBike(dt){
   }
   if(surf==='asphalt')grassToastShown=false;
   /* steering: quick at walking pace, calm at speed, grip by surface */
-  var steerRate=Math.abs(bikeSpeed)<7?9.5:6.2;
+  var steerRate=(Math.abs(bikeSpeed)<7?9.5:6.2)/(1+drunkLvl*0.55);
   steerSmooth=lerp(steerSmooth,inp.steer,1-Math.exp(-dt*steerRate));
   var turnRate=1.72*spec.turn*clamp(Math.abs(bikeSpeed)/4.6,0,1)/(1+Math.abs(bikeSpeed)*0.040);
   if(Math.abs(bikeSpeed)<6&&Math.abs(bikeSpeed)>0.4)turnRate+=0.30*spec.turn;  /* tight U-turns */
@@ -5954,7 +5955,11 @@ function updateBike(dt){
   else if(surf==='water')turnRate*=0.55;
   else if(surf==='moon')turnRate*=0.85;
   if(surf==='asphalt')turnRate*=wetGrip;   /* monsoon tarmac: gentle hands */
+  if(drunkLvl)turnRate*=Math.max(0.45,1-drunkLvl*0.11);
   bikeHeading+=steerSmooth*turnRate*dt*(bikeSpeed<0?-1:1);
+  if(drunkLvl&&Math.abs(bikeSpeed)>1)
+    bikeHeading+=Math.sin(performance.now()/1000*1.6)*0.055*drunkLvl*dt*
+      clamp(Math.abs(bikeSpeed)/10,0,1)*(bikeSpeed<0?-1:1);
   var leanTarget=-steerSmooth*clamp(Math.abs(bikeSpeed)/23,0,1)*spec.lean;
   leanTarget-=steerSmooth*turnRate*Math.abs(bikeSpeed)*0.006*spec.lean;
   leanTarget=clamp(leanTarget,-spec.lean-0.08,spec.lean+0.08);
@@ -10113,17 +10118,47 @@ function owChaiSutta(){
     'Bench pe baith gaye. Cutting garam, sutta sulga, duniya slow. G se uthna.',5600);
   owEvent('tapriChai',1);
 }
+/* drunk: 1 beer 10s, 2 = 20s, 3 = 40s, 4 = 80s, 5 = 160s (doubling),
+   max 5 beers until sober, then the count resets and you can drink again */
+function owDrunkLevel(){
+  if(!OW.drunk||performance.now()>=OW.drunk.until)return 0;
+  return OW.drunk.beers;
+}
+function owDrunkApply(){
+  var lvl=owDrunkLevel();
+  if(typeof renderer!=='undefined'&&renderer.domElement)
+    renderer.domElement.style.filter=lvl
+      ?('blur('+(lvl*1.1).toFixed(1)+'px) saturate('+(1+lvl*0.12).toFixed(2)+')'):'';
+}
+function owDrunkTick(){
+  if(OW.drunk&&OW.drunk.beers>0&&performance.now()>=OW.drunk.until){
+    OW.drunk={beers:0,until:0};owDrunkApply();
+    showToast('Sober again','Vision clear, haath steady. Dada phir se serve karega.',4200);
+    blip(880,0.12,0.05);
+  }
+}
 function owDrinkBeer(name,price,color){
+  var now=performance.now();
+  if(OW.drunk&&OW.drunk.beers>=5&&now<OW.drunk.until){
+    showToast('Bas, 5 ho gayi','Dada: "Aur nahi. Sober ho jao pehle, phir aana." ('+
+      Math.ceil((OW.drunk.until-now)/1000)+'s baaki)',5200);return;
+  }
   if(!owSpend(price)){
     showToast('Coins kam hai',name+' '+price+'c hai. Dada udhaar nahi deta.',4200);return;
   }
+  if(!OW.drunk||now>=OW.drunk.until)OW.drunk={beers:0,until:0};
+  OW.drunk.beers=Math.min(5,OW.drunk.beers+1);
+  var drunkSecs=10*Math.pow(2,OW.drunk.beers-1);
+  OW.drunk.until=now+drunkSecs*1000;
+  owDrunkApply();
   var seat=owSeatByName('beer shoppe bench');
   if(seat&&state==='foot')owSit(seat);
   owStartSip('beer',name,color);
   OW.hp=Math.min(100,OW.hp+20);blip(660,0.18,0.06);
   setTimeout(function(){blip(880,0.14,0.05);},200);
   showToast('🍺 '+name+' · −'+price+' coins',
-    'Beer shoppe bench, thandi hawa, koi jaldi nahi. G se uthna — aur haan, peeke tez mat chalana.',6200);
+    'Beer '+OW.drunk.beers+'/5 · vision blurry, control loose for '+drunkSecs+
+    's. G se uthna — peeke tez mat chalana.',6200);
 }
 function owPetrolPrice(){return Math.ceil((100-OW.fuel)/4);}  /* pump price, full fill */
 function owRescueCost(){return owPetrolPrice()*2;}            /* garage delivery: double */
@@ -10749,6 +10784,7 @@ var owHudT=0,owSaveT=0,owPrevNear=0,owPrevStops=0,owPrevLaps=0,owDailyCheckT=0;
 STOPS.forEach(function(s){if(s.done)owPrevStops++;});
 var owSkisInit=false,owHugSeen=0,owRaceSeen=0,owRaceLapSeen=0;
 function owTick(dt,tNow){
+  owDrunkTick();
   if(!owSkisInit){owSkisInit=true;owAttachSkis();}
   owRaceTick(dt);
   if(OW.hp<100&&performance.now()-OW.lastHurt>9000)
@@ -11168,6 +11204,8 @@ function updateCamera(dt,tNow){
     fovCur=lerp(fovCur,fovTarget,1-Math.exp(-dt*3));
     camera.fov=fovCur;camera.updateProjectionMatrix();
   }
+  var drunkCam=(typeof owDrunkLevel==='function')?owDrunkLevel():0;
+  if(drunkCam)camera.rotation.z+=Math.sin(tNow*1.15)*0.018*drunkCam;
 }
 var lastT=performance.now(),surfCache='asphalt',frameTick=0,loaderHidden=false;
 function hideLoader(){
