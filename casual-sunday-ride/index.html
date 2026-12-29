@@ -1891,14 +1891,11 @@ function lampPost(x,z,y){
   scene.add(g);return g;
 }
 function roadSign(x,z,ry,tex,w2,h2,y){
-  var g=new THREE.Group();g.position.set(x,y!=null?y:heightAt(x,z),z);g.rotation.y=ry;
-  mesh(new THREE.CylinderGeometry(0.05,0.05,2.3,8),MAT.darkMetal,-w2*0.32,1.15,0,g);
-  mesh(new THREE.CylinderGeometry(0.05,0.05,2.3,8),MAT.darkMetal,w2*0.32,1.15,0,g);
-  var board=mesh(new THREE.BoxGeometry(w2,h2,0.07),std(0x274435,0.7),0,2.15,0,g);
-  var face=mesh(new THREE.PlaneGeometry(w2-0.08,h2-0.08),
-    toonMat({map:tex,roughness:0.65}),0,2.15,0.045,g);
-  face.castShadow=false;
-  scene.add(g);return g;
+  /* ALL roadside billboards/signboards removed (29 Dec, user audit):
+     green highway boards, ghat chevrons, town/beach/camp/airport/
+     portal boards were standing in or beside the road. Building-
+     mounted shop/petrol/garage signs are separate and stay. */
+  return null;
 }
 
 /* ============================================================ the garage */
