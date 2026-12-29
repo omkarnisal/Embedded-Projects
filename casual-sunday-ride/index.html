@@ -535,14 +535,8 @@
     <h1>Settings</h1>
     <div class="set-row set-bikes"><div><div class="set-lbl">Change bike / car</div><div class="set-sub">Swap right now, mid-ride — you keep your place on the road. Also pickable in the garage</div></div></div>
     <div class="bike-pick" role="group" aria-label="Change bike">
-      <button class="bike-btn" id="set-bike-ronin" type="button">TVS Ronin</button>
       <button class="bike-btn" id="set-bike-cafe" type="button">Cafe Racer GT</button>
-      <button class="bike-btn" id="set-bike-h2r" type="button">Kawasaki H2R</button>
-      <button class="bike-btn" id="set-bike-tiger" type="button">Triumph Tiger</button>
       <button class="bike-btn" id="set-bike-p911" type="button">Porsche 911</button>
-      <button class="bike-btn" id="set-bike-m8" type="button">BMW M8</button>
-      <button class="bike-btn" id="set-bike-mercsuv" type="button">Mercedes SUV EV</button>
-      <button class="bike-btn" id="set-bike-rolls" type="button">Rolls Royce</button>
     </div>
     <div class="set-row"><div><div class="set-lbl">Camera</div><div class="set-sub">On the bike: first person, chase or scenic (C). Walking is always first person</div></div>
       <button class="set-btn" id="set-cam" type="button">Chase cam</button></div>
@@ -1372,32 +1366,27 @@ function airportPaved(x,z){
   if(x>250&&x<302&&z>682&&z<694)return true;                      /* access road */
   return false;
 }
+/* NEW MAP (29 Dec): coast road west, then a proper wide ghat —
+   three broad climbing legs with big-radius hairpins, legs spaced
+   110+ m apart so terrain never slices the road below, then the
+   hill-station camp and a snowy climb to Snow Point. Same anchors:
+   garage/town, beach house track, camp, summit. */
 var routeRaw=[
-  [0,2,560],[-52,2,486],[-138,2.2,424],[-216,2.5,352],[-250,2.5,262],[-262,2.5,158],
-  [-250,2.5,44],[-266,3,-84],[-250,3.5,-198],[-196,5,-282],[-96,8,-332],[16,12,-356],
-  [118,19,-378],[196,27,-402]
+  [0,2,560],[-70,2,522],[-150,2.2,468],[-208,2.5,398],[-244,2.5,298],
+  [-254,3,182],[-240,3,62],[-254,4,-68],[-232,6,-188],[-182,10,-282],
+  /* ghat leg 1: sweeping east, climbing */
+  [-92,16,-338],[18,24,-362],[128,34,-382],[212,45,-418],
+  /* east hairpin, wide radius */
+  [252,53,-468],[216,61,-518],
+  /* ghat leg 2: west, higher */
+  [112,71,-542],[2,81,-556],[-108,91,-570],[-192,101,-598],
+  /* west hairpin, wide radius */
+  [-234,109,-648],[-194,117,-698],
+  /* ghat leg 3: east to the hill station */
+  [-92,125,-718],[18,131,-738],[118,135,-764],[168,136,-796],
+  /* snowy climb past camp */
+  [92,147,-848],[-8,159,-880],[-94,171,-920],[-42,183,-964],[66,192,-1008]
 ];
-/* ghat hairpins: legs sweeping east-west, climbing */
-(function(){
-  var legs=[ /* [endX, elev, z] */
-    [-178,45,-458],[188,63,-512],[-180,81,-566],[186,99,-620],[-128,115,-664]
-  ];
-  var prev=routeRaw[routeRaw.length-1];
-  legs.forEach(function(L){
-    var ex=L[0],ey=L[1],ez=L[2];
-    var sx=prev[0],sy=prev[1],sz=prev[2];
-    /* hairpin arc at the turn (around prev end) then the long leg */
-    for(var i=1;i<=4;i++){
-      var t=i/5;
-      routeRaw.push([lerp(sx,ex,t),lerp(sy,ey,t),lerp(sz,ez,t)-Math.sin(t*Math.PI)*10]);
-    }
-    routeRaw.push([ex,ey,ez]);
-    prev=[ex,ey,ez];
-  });
-})();
-routeRaw.push([-52,127,-700],[42,133,-736],[118,135.5,-768],[168,136,-796]);
-/* past the camp the road keeps climbing: two switchbacks into the snow */
-routeRaw.push([96,144,-850],[-36,154,-886],[-148,166,-924],[-58,180,-972],[66,192,-1008]);
 var roadCurve=new THREE.CatmullRomCurve3(routeRaw.map(function(p){return V3(p[0],p[1],p[2]);}),false,'centripetal');
 var roadLen=roadCurve.getLength();
 var roadSamples=roadCurve.getSpacedPoints(1500);
@@ -1410,7 +1399,7 @@ roadSamples.forEach(function(p,i){roadX[i]=p.x;roadY[i]=p.y;roadZ[i]=p.z;});
 /* the road widens through the snow above the camp: 1x in town and on
    the ghat, up to ~1.5x at Snow Point. Ribbons, rails, banks, posts
    and the ground profile all scale by this so they stay in step. */
-function roadWidthScale(z){return 1+0.5*smooth(-815,-955,z);}
+function roadWidthScale(z){return 1+0.5*smooth(-800,-940,z);}
 function nearestRoad(x,z){
   var n=roadX.length,best=1e18,bi=0,i,dx,dz,d;
   for(i=0;i<n;i+=24){dx=x-roadX[i];dz=z-roadZ[i];d=dx*dx+dz*dz;if(d<best){best=d;bi=i;}}
@@ -1419,7 +1408,7 @@ function nearestRoad(x,z){
   return {d:Math.sqrt(best),y:roadY[bi],t:bi/(n-1),i:bi};
 }
 function analyticHeight(x,z){
-  var plateauF=smooth(-300,-720,z);
+  var plateauF=smooth(-340,-780,z);
   var h=plateauF*136;
   var rolling=Math.sin(x*0.011+1.7)*Math.cos(z*0.009-0.6)*5.5
              +Math.sin(x*0.023+0.4)*Math.sin(z*0.019+2.0)*2.4
@@ -1494,11 +1483,14 @@ var BUMP_GROUND=false;
     if(z<-320)tmp.lerp(cPine,smooth(-320,-560,z)*0.55);
     if(h<2.4&&x<-205)tmp.lerp(cSand,smooth(2.4,0.6,h)*0.95);
     if(z>352&&z<668&&x<-208)tmp.lerp(cSand,smooth(-208,-254,x)*0.92);  /* south beach */
-    if(rc.d<14&&rc.y>148)tmp.lerp(cSnow,smooth(14,8,rc.d)*0.95); /* snow meets road up top; grass meets it everywhere else — no tan shoulder band */
+    /* gradual snow with altitude: patchy dusting from ~95 m, full
+       white by ~150 m; road stays purple and visible through it */
+    var snowF=smooth(95,150,h)*(0.45+0.55*n);
+    if(rc.d<16)snowF=Math.max(snowF,smooth(105,150,rc.y)*0.95);
+    if(snowF>0.01)tmp.lerp(cSnow,Math.min(0.97,snowF));
     if(inAirport(x,z,-4)){tmp.lerp(cGravel,0.42);tmp.lerp(cLight,0.18);}   /* mown airfield grass */
     if(h>52)tmp.lerp(cRock,smooth(52,120,h)*0.75);
-    if(z<-838&&h>146)tmp.lerp(cSnow,smooth(146,172,h)*0.94);           /* snowfield above the hills */
-    if(h>168)tmp.lerp(cSnow,smooth(168,215,h)*0.9);                     /* snowy peaks, every tier */
+    if(h>150)tmp.lerp(cSnow,smooth(150,185,h)*0.96);                    /* full snowfield at the top */
     colors[i*3]=tmp.r;colors[i*3+1]=tmp.g;colors[i*3+2]=tmp.b;
   }
   geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
@@ -2177,7 +2169,7 @@ var lighthouseBeam=null,lighthouseLampMat=null;
     color:0xffe2b0,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,
     blending:THREE.AdditiveBlending,fog:false}));
   lighthouseBeam.position.set(0,20.45,0);lh.add(lighthouseBeam);
-  roadSign(-238,-132,2.9,signTex(['LIGHTHOUSE POINT'],'#274435','#f2e8d0'),6.4,1.7,3);
+  roadSign(-254,-124,2.9,signTex(['LIGHTHOUSE POINT'],'#274435','#f2e8d0'),6.4,1.7,3);
 })();
 
 
@@ -2365,12 +2357,12 @@ var waterfallUni={uTime:{value:0}};
       ' vec3 col=mix(vec3(0.62,0.78,0.88),vec3(0.97,0.99,1.0),smoothstep(0.35,0.95,flow)*0.7+streak*0.2);',
       ' gl_FragColor=vec4(col,body*0.82); }'].join('\n')
   }));
-  wf.position.set(232,52,-486);wf.rotation.y=-Math.PI/2.4;scene.add(wf);
-  var pool=mesh(new THREE.CircleGeometry(15,26),std(0x2d6e8a,0.16,0.5),216,27.5,-478,scene);
+  wf.position.set(-252,88,-618);wf.rotation.y=-Math.PI/2.4;scene.add(wf);
+  var pool=mesh(new THREE.CircleGeometry(15,26),std(0x2d6e8a,0.16,0.5),-238,72,-612,scene);
   pool.rotation.x=-Math.PI/2;pool.castShadow=false;
   for(var i=0;i<6;i++){
     var mist=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,transparent:true,opacity:0.30,depthWrite:false}));
-    mist.position.set(222+rand(-5,5),30+rand(0,7),-482+rand(-6,6));
+    mist.position.set(-240+rand(-5,5),80+rand(0,7),-616+rand(-6,6));
     mist.scale.set(rand(16,26),rand(7,11),1);scene.add(mist);mists.push(mist);
   }
   /* chevron boards + ghat signs */
@@ -2380,18 +2372,18 @@ var waterfallUni={uTime:{value:0}};
     for(var i=0;i<3;i++){var x=34+i*72;
       g.beginPath();g.moveTo(x,18);g.lineTo(x+44,h/2);g.lineTo(x,h-18);g.lineTo(x+22,h/2);g.closePath();g.fill();}
   });
-  [[206,-398,2.2],[-188,-452,-0.9],[198,-506,2.2],[-190,-560,-0.9],[196,-614,2.2],[-140,-658,-0.7]].forEach(function(c){
+  [[268,-468,2.2],[252,-500,1.4],[-250,-648,-0.9],[-234,-680,-1.6],[108,-834,2.6],[-108,-920,-0.8]].forEach(function(c){
     var nr=nearestRoad(c[0],c[1]);
     roadSign(c[0],c[1],c[2],chevTex,3.6,1.8,nr.y);
   });
-  roadSign(-6,-322,3.35,signTex(['GHAT BEGINS','hairpins · go easy'],'#7a3324','#ffe3bd'),6.6,2.1,heightAt(-6,-322));
+  roadSign(-196,-300,3.35,signTex(['GHAT BEGINS','hairpins · go easy'],'#7a3324','#ffe3bd'),6.6,2.1,heightAt(-196,-300));
   /* pre-ghat billboard removed: it stood in the middle of the road */
   /* tea stall at the ghat top viewpoint */
-  var stall=new THREE.Group();stall.position.set(-150,heightAt(-150,-640),-640);stall.rotation.y=0.7;scene.add(stall);
+  var stall=new THREE.Group();stall.position.set(-214,heightAt(-214,-672),-672);stall.rotation.y=0.7;scene.add(stall);
   mesh(rbox(4.6,2.6,3.6,0.05),std(0xe8d9b8,0.95),0,1.3,0,stall);
   var sroof=mesh(new THREE.BoxGeometry(5.4,0.1,4.4),std(0x8a4a3a,0.9),0,2.95,0,stall);sroof.rotation.z=0.1;
   mesh(new THREE.PlaneGeometry(3.4,1.15),windowMat(),0,1.6,1.83,stall).castShadow=false;
-  stringLights(V3(-153,stall.position.y+3.4,-643),V3(-147,stall.position.y+3.4,-637),0.5,8);
+  stringLights(V3(-217,stall.position.y+3.4,-675),V3(-211,stall.position.y+3.4,-669),0.5,8);
 })();
 
 /* ============================================================ hill station + night camp */
@@ -2862,8 +2854,8 @@ var STOPS=[
   {name:'Jerry\'s Beach House',msg:'Your own deck over the sand. Park east of the house, walk through to the sea. Boost refilled.',x:-256,z:472},
   {name:'Beach Shack',msg:'Chai with sand between your toes. Boost refilled.',x:-238,z:196},
   {name:'Lighthouse Point',msg:'The whole coast below you. Boost refilled.',x:-292,z:-150},
-  {name:'Ghat Viewpoint',msg:'Hairpins done, valley spread out behind. Boost refilled.',x:204,z:-396},
-  {name:'Waterfall Point',msg:'Cool spray, wet tarmac, big grin. Boost refilled.',x:196,z:-492},
+  {name:'Ghat Viewpoint',msg:'Hairpins done, valley spread out behind. Boost refilled.',x:238,z:-452},
+  {name:'Waterfall Point',msg:'Cool spray, wet tarmac, big grin. Boost refilled.',x:-220,z:-632},
   {name:'Night Camp',msg:'',x:CAMP.x,z:CAMP.z}
 ];
 STOPS.forEach(function(s){
@@ -2947,12 +2939,12 @@ var BIKES={
     sub:'Tall adventure triple with panniers packed for the camp. Grass, gravel, beach track — the Tiger does not slow down.',
     spec:'<b>888cc triple · 94 hp · proper ADV</b><br>Commanding upright posture, wide bars, long-travel forks, beak, crash bars and luggage. Grass costs it <b>nothing</b> — same speed as tarmac, knobbly tyres dig in.'},
   cafe:{name:'Cafe Racer GT',short:'Cafe GT',price:0,paints:PAINTS_CAFE,top:46,accel:14,gears:6,
-    offroad:{grassAccel:0.6,grassDrag:0.45,grassCap:14,grassTurn:0.8,sandAccel:0.42,sandDrag:0.85,sandCap:8.5},
+    offroad:{grassAccel:0.92,grassDrag:0.05,grassCap:34,grassTurn:0.92,sandAccel:0.7,sandDrag:0.25,sandCap:16},
     thresholds:[0,9,16,24,33,40,58],turn:0.94,lean:0.58,soundMult:1.35,
     sub:'Real 3D cafe racer — clip-ons, flat seat, twin pipes. Continental GT style, built for the ghat hairpins.',
     spec:'<b>650cc twin cafe racer · 47 hp</b><br>Low clip-on bars, tucked riding position, spoked wheels. Paint swatches tint the original finish. 3D model: mint.gg (CC0).'},
   p911:{name:'Porsche 911',short:'911',car:true,price:0,paints:PAINTS_911,top:62,accel:16.5,gears:8,
-    offroad:{grassAccel:0.5,grassDrag:0.55,grassCap:13,grassTurn:0.72,sandAccel:0.4,sandDrag:0.8,sandCap:8},
+    offroad:{grassAccel:0.92,grassDrag:0.05,grassCap:40,grassTurn:0.9,sandAccel:0.7,sandDrag:0.25,sandCap:18},
     thresholds:[0,11,19,28,37,46,54,60,80],turn:0.66,lean:0.05,soundMult:0.8,
     sub:'Rear-engined Sunday weapon. Low seat, wheel in your hands, flat-six behind you — first person is the full interior.',
     spec:'<b>3.0 flat-six twin-turbo · 450 hp</b><br>Low, wide, planted — real 3D supercar body (mint.gg, CC0). Customise paint tint, wheels, interior, trim and sport pack below. C for interior view.'},
@@ -2977,7 +2969,7 @@ var BIKES={
     sub:'Race-track only. Pick your team livery at the pit lane.',
     spec:'<b>1.6 V6 hybrid · 1000 hp</b><br>Downforce, halo, slicks. Free laps or live race with friends.'}
 };
-var CFG={bike:'ronin',rider:'male',paint:0,
+var CFG={bike:'cafe',rider:'male',paint:0,
   paints:{ronin:0,cafe:0,h2r:0,tiger:0,p911:0,m8:0,mercsuv:0,rolls:0,f1:1},
   wheels:'mag',exhaust:'stock',seat:'black',bars:'stock',lamp:'tdrl',extra:'none',
   carWheels:'sport',carInterior:'tan',carTrim:'black',carExtra:'none'};
@@ -4082,7 +4074,7 @@ var reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:
    Progress saves locally on this device (the rider asked for a local
    save); every read/write is guarded so a blocked store just means
    session-only progress, never a crash. */
-var OW={coins:200,fuel:100,debt:0,rescue:null,owned:{ronin:true},upgrades:{},furniture:{},garageDeco:{},
+var OW={coins:200,fuel:100,debt:0,rescue:null,owned:{cafe:true,p911:true},upgrades:{},furniture:{},garageDeco:{},
   photoSpots:{},missionsDone:0,weather:'auto',rain:0,wet:0,fogAmt:0,pillion:false,cat:false,
   photo:false,photoFilter:0,photoFrame:false,photoDist:7,objective:null,interact:null,
   heavyDone:{},catAcc:{},catAccOn:'',moonShop:{},skiing:false,skiVel:{x:0,z:0},sitting:null,mpPillion:false,hp:100,lastHurt:0,fallen:0,hugAt:0,hugUntil:0,raceAt:0,raceLap:0,
@@ -4125,7 +4117,7 @@ function owLoad(){
     if(d.daily&&typeof d.daily==='object'&&typeof d.daily.key==='string'&&
        Array.isArray(d.daily.tasks))OW.daily=d.daily;
     var c=bag(d.cfg);
-    if(BIKES[c.bike]&&OW.owned[c.bike])CFG.bike=c.bike;
+    CFG.bike=(c.bike==='p911')?'p911':'cafe';
     if(c.rider==='male'||c.rider==='female')CFG.rider=c.rider;
     var paints=bag(c.paints);
     ['ronin','cafe','h2r','tiger','p911','m8','mercsuv','rolls','f1'].forEach(function(b){
@@ -4739,10 +4731,8 @@ function renderCustomUI(){
     });
     div.appendChild(row);
   }
-  chips(section('Choose your ride · all unlocked'),
-    [['ronin','TVS Ronin'],['cafe','Cafe Racer GT'],['tiger','Triumph Tiger'],['h2r','Kawasaki H2R'],
-     ['p911','Porsche 911'],['m8','BMW M8 Competition'],
-     ['mercsuv','Mercedes SUV EV'],['rolls','Rolls Royce']],
+  chips(section('Choose your ride · real 3D models'),
+    [['cafe','Cafe Racer GT'],['p911','Porsche 911']],
     CFG.bike,function(v){
       CFG.bike=v;rebuildBike();renderCustomUI();owSave();
     });
@@ -5320,7 +5310,7 @@ $('btn-again').addEventListener('click',backToGarage);
 function syncSettingsUI(){
   $('set-sound').textContent=soundOn?'On':'Off';
   $('set-cam').textContent=camName();
-  ['ronin','cafe','h2r','tiger','p911','m8','mercsuv','rolls'].forEach(function(b){
+  ['cafe','p911'].forEach(function(b){
     var btn=$('set-bike-'+b);
     btn.classList.toggle('sel',CFG.bike===b);
     btn.setAttribute('aria-pressed',CFG.bike===b?'true':'false');
@@ -5506,7 +5496,7 @@ function changeBike(v){
   blip(660,0.05,0.05);
   if(!paused)showToast(bikeSpec().name,'Same road, new machine.',2400);
 }
-['ronin','cafe','h2r','tiger','p911','m8','mercsuv','rolls'].forEach(function(b){
+['cafe','p911'].forEach(function(b){
   $('set-bike-'+b).addEventListener('click',function(){ensureAudio();changeBike(b);});
 });
 $('set-time').addEventListener('click',function(){cycleTime();syncSettingsUI();});
@@ -5612,7 +5602,7 @@ function surfaceAt(x,z,nr){
   var h=heightAt(x,z,nr);
   if(x<-320&&h<1.2)return 'water';
   if(isPaved(x,z,nr))return 'asphalt';
-  if(z<-838&&h>146)return 'snow';
+  if(h>152)return 'snow';
   if(x<-212&&h<3.0)return 'sand';
   return 'grass';
 }
@@ -6677,7 +6667,7 @@ function buildMapBase(moon,W,H,detail){
   grad.addColorStop(0,'#19c98d');grad.addColorStop(0.55,'#35e0b0');grad.addColorStop(1,'#7af0c0');
   g.fillStyle=grad;g.fillRect(0,0,W,H);
   /* hill shading: ghat, camp hill, lighthouse headland */
-  [[150,-450,0.30],[168,-796,0.24],[-250,-150,0.20],[60,-950,0.26]].forEach(function(hb){
+  [[0,-520,0.34],[168,-796,0.24],[-250,-150,0.20],[0,-940,0.30]].forEach(function(hb){
     var hg=g.createRadialGradient(mx(hb[0]),mz(hb[1]),4,mx(hb[0]),mz(hb[1]),W*hb[2]);
     hg.addColorStop(0,'rgba(146,118,74,.24)');hg.addColorStop(1,'rgba(146,118,74,0)');
     g.fillStyle=hg;g.fillRect(0,0,W,H);
@@ -6752,7 +6742,7 @@ function buildMapBase(moon,W,H,detail){
     label('SINHAGAD ROAD',mx(36),mz(774),0.021,'rgba(255,227,189,.8)');
   }else{
     label('PUNE',mx(96),mz(724),0.055,'#ffe3bd');
-    label('SNOW',mx(-140),mz(-952),0.055,'#eaf2fa');
+    label('SNOW',mx(-120),mz(-930),0.055,'#eaf2fa');
   }
   /* place pins (+ labels on the big map) */
   var pr=W*(detail?0.0165:0.03);
@@ -6784,8 +6774,8 @@ function buildMapBase(moon,W,H,detail){
        drawMap draws a bold pill south of the airport with a leader line. */
     label('Beach Shack',mx(-238)+off*0.8,mz(196),ls,'#f5efe4','left');
     label('Lighthouse Point',mx(-292)+off*0.8,mz(-150),ls,'#f5efe4','left');
-    label('Ghat Viewpoint',mx(204)+off*0.8,mz(-396),ls,'#f5efe4','left');
-    label('Waterfall Point',mx(196)+off*0.8,mz(-492),ls,'#f5efe4','left');
+    label('Ghat Viewpoint',mx(238)+off*0.8,mz(-452),ls,'#f5efe4','left');
+    label('Waterfall Point',mx(-220)-off*0.8,mz(-632),ls,'#f5efe4','right');
   }
   label('N ↑',W*0.5,H*(detail?0.026:0.045),detail?0.028:0.05,'rgba(245,239,228,.92)');
   return cv;
@@ -7278,7 +7268,7 @@ function mpOnData(d,via){
     function pick(v,list,def){return list.indexOf(v)>=0?v:def;}
     d.name=String(d.name||'Rider 2').replace(/[<>&\"'`]/g,'').slice(0,14)||'Rider 2';
     d.mode=pick(d.mode,['garage','foot','bike','plane','done'],'bike');
-    d.bike=pick(d.bike,['ronin','cafe','h2r','tiger','p911','m8','mercsuv','rolls','f1'],'ronin');
+    d.bike=pick(d.bike,['cafe','p911','f1'],'cafe');
     d.mode=pick(d.mode,['garage','foot','bike','plane','done','pillion'],'bike');
     d.rider=pick(d.rider,['male','female'],'male');
     d.paint=clamp(Math.floor(num(d.paint,0,9)),0,9);
@@ -7678,7 +7668,7 @@ window.addEventListener('pagehide',function(){if(mpRole)mpSendBye();});
    voice chat over the ride-together connection. One module, small hooks
    into the systems above; progress saves locally (see OW core). */
 var OW_TAPRI={x:40,z:596},OW_LAKE={x:215,z:470};
-var OW_PUMPS=[{name:'HP',x:112,z:624},{name:'Shell',x:-230,z:96},{name:'Jio',x:96,z:-724}];
+var OW_PUMPS=[{name:'HP',x:112,z:624},{name:'Shell',x:-230,z:96},{name:'Jio',x:60,z:-722}];
 var OW_PUMP=OW_PUMPS[0];
 var OW_PHOTO_SPOTS=[
   {id:'deck',name:'Beach house deck',x:-276,z:472,moon:false},
@@ -7801,7 +7791,7 @@ var OW_CHAINS={
     legs:[
       {name:'Ghat Viewpoint',x:204,z:-396,r:12,sub:'Ride through the Ghat Viewpoint ring to start',
        toast:'GO — Waterfall Point next, then the hairpins to Night Camp. Edge lines and reflectors are your friends.'},
-      {name:'Waterfall Point',x:196,z:-492,r:13,sub:'Through Waterfall Point in the dark',
+      {name:'Waterfall Point',x:-220,z:-632,r:15,sub:'Through Waterfall Point in the dark',
        toast:'Waterfall done. Hairpins now — camp fire at the top, keep it smooth.'},
       {name:'Night Camp',x:CAMP.x,z:CAMP.z,r:14,sub:'Finish at the Night Camp fire'}]}
 };
@@ -10187,8 +10177,8 @@ function owRenderBoard(){
     'Monsoon rain drops wet grip, fog swallows the ghat. Auto changes on its own.',
     OW.weather==='auto'?'Auto':OW.weather==='rain'?'Monsoon':OW.weather==='fog'?'Ghat fog':'Clear',
     '',function(){owCycleWeather();owRenderBoard();});
-  owSection(body,'Garage · bikes + cars, all unlocked');
-  ['ronin','cafe','tiger','h2r','p911','m8','mercsuv','rolls'].forEach(function(b){
+  owSection(body,'Garage · real 3D models');
+  ['cafe','p911'].forEach(function(b){
     var spec=BIKES[b],current=CFG.bike===b;
     owRow(body,spec.name,current?'You are in/on it right now':(spec.car?'Car — customise paint, wheels, interior in the garage':'In your garage'),
       current?'Current':'Select',current?'owned':'',
