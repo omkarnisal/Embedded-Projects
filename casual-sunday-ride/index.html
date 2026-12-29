@@ -9261,7 +9261,7 @@ function owInRace(x,z){
      Wellington straight, Brooklands/Luffield, Woodcote, Copse, Maggotts-
      Becketts esses, Hangar straight, Stowe, Vale, Club */
   var silver=[[0,55],[55,55],[92,48],[118,30],[128,2],[112,-22],[88,-30],[70,-14],[52,-24],[30,-38],[2,-34],[-18,-46],[-44,-40],[-58,-20],[-84,-26],[-112,-14],[-128,8],[-116,32],[-88,42],[-55,36],[-30,48]];
-  pts=silver.map(function(q){return new THREE.Vector3(cx+q[0]*1.18,gy,cz+q[1]*1.18);});
+  var pts=silver.map(function(q){return new THREE.Vector3(cx+q[0]*1.18,gy,cz+q[1]*1.18);});
   var curve=new THREE.CatmullRomCurve3(pts,true,'catmullrom',0.08);
   OW_RACE.curve=curve;
   function trackRibbon(width,yOff,mat,uvScale){
