@@ -4064,31 +4064,101 @@ function buildRiggedHuman(){
   return {group:group,mixer:mixer,setAnim:setAnim,mesh:meshObj};
 }
 
+
+/* Solid blocky (Roblox-style) character. The imported rigged human rendered
+   as a wireframe skeleton with only the head solid on real devices, so the
+   on-foot / garage / NPC character is built from opaque rounded boxes with
+   real pivots: animateWalk() swings the arms/legs, owSitPose() sits it. */
+function buildBlockyCharacter(opts){
+  opts=opts||{};
+  var female=opts.gender==='female';
+  var jacket=opts.jacket||(female?0xe0527a:0x1f7ae0);
+  var pants=opts.pants||(female?0x5b3a8a:0x24365e);
+  var accent=female?0xffd23e:0xff8a1e;
+  var skinC=opts.skin||0xc98a5a, hairC=opts.hair||0x2a1a10;
+  function solid(c){var m=new THREE.MeshStandardMaterial({color:c,roughness:0.72,metalness:0});
+    m.transparent=false;m.opacity=1;m.side=THREE.FrontSide;m.depthWrite=true;return m;}
+  var jacketM=solid(jacket),pantsM=solid(pants),skinM=solid(skinC),
+      hairM=solid(hairC),accentM=solid(accent),shoeM=solid(0xf2f2f2),
+      soleM=solid(0x22242a),darkM=solid(0x16181d);
+  var g=new THREE.Group();
+  var hipY=0.92;
+  var hips=new THREE.Group();hips.position.y=hipY;g.add(hips);
+  /* pelvis / shorts block */
+  mesh(rbox(0.46,0.26,0.30,0.05),pantsM,0,-0.02,0,hips);
+  mesh(rbox(0.48,0.07,0.32,0.02),darkM,0,0.10,0,hips);          /* belt */
+  mesh(rbox(0.10,0.055,0.02,0.008),accentM,0,0.10,0.165,hips);  /* buckle */
+  /* chest / torso block */
+  var chest=new THREE.Group();chest.position.y=0.10;hips.add(chest);
+  mesh(rbox(0.56,0.52,0.32,0.06),jacketM,0,0.27,0,chest);
+  mesh(rbox(0.58,0.10,0.34,0.03),accentM,0,0.10,0,chest);       /* hem stripe */
+  mesh(rbox(0.07,0.46,0.02,0.008),darkM,0,0.34,0.165,chest);    /* zip */
+  mesh(rbox(0.30,0.16,0.02,0.01),accentM,0,0.42,0.163,chest);   /* chest panel */
+  mesh(rbox(0.34,0.34,0.05,0.02),darkM,0,0.32,-0.185,chest);    /* back pad */
+  /* head block with a face */
+  var head=new THREE.Group();head.position.set(0,0.54,0);chest.add(head);
+  mesh(rbox(0.16,0.12,0.16,0.03),skinM,0,0.0,0,head);           /* neck */
+  mesh(rbox(0.38,0.34,0.36,0.07),skinM,0,0.22,0,head);          /* skull */
+  mesh(rbox(0.42,0.13,0.40,0.05),hairM,0,0.41,-0.01,head);      /* hair top */
+  mesh(rbox(0.42,0.28,0.10,0.04),hairM,0,0.25,-0.17,head);      /* hair back */
+  if(female){
+    mesh(rbox(0.16,0.52,0.14,0.05),hairM,0,0.02,-0.24,head);    /* ponytail */
+    mesh(rbox(0.20,0.08,0.18,0.03),accentM,0,0.34,-0.22,head);  /* tie */
+  }else{
+    mesh(rbox(0.40,0.08,0.06,0.02),hairM,0,0.36,0.18,head);     /* fringe */
+  }
+  [-1,1].forEach(function(sd){
+    var eye=mesh(rbox(0.055,0.085,0.02,0.008),darkM,sd*0.09,0.24,0.185,head);
+    eye.castShadow=false;
+    var glint=mesh(rbox(0.018,0.018,0.012,0.004),shoeM,sd*0.09+0.014,0.27,0.198,head);
+    glint.castShadow=false;
+    var brow=mesh(rbox(0.09,0.022,0.02,0.006),hairM,sd*0.09,0.335,0.185,head);
+    brow.castShadow=false;brow.rotation.z=sd*-0.12;
+    var cheek=mesh(rbox(0.07,0.04,0.015,0.006),solid(0xe88a7a),sd*0.145,0.14,0.182,head);
+    cheek.castShadow=false;
+  });
+  var smile=mesh(new THREE.TorusGeometry(0.055,0.011,8,20,Math.PI),darkM,0,0.14,0.188,head);
+  smile.rotation.z=Math.PI;smile.castShadow=false;
+  /* arms: shoulder pivot -> upper block, elbow pivot -> forearm + hand block */
+  function armPivot(sd){
+    var pivot=new THREE.Group();pivot.position.set(sd*0.36,0.52,0);chest.add(pivot);
+    mesh(rbox(0.19,0.38,0.21,0.05),jacketM,0,-0.17,0,pivot);
+    mesh(rbox(0.20,0.09,0.22,0.03),accentM,0,-0.33,0,pivot);    /* cuff */
+    var elbow=new THREE.Group();elbow.position.set(0,-0.36,0);pivot.add(elbow);
+    mesh(rbox(0.16,0.30,0.18,0.045),skinM,0,-0.13,0,elbow);
+    mesh(rbox(0.18,0.16,0.20,0.045),skinM,0,-0.34,0.01,elbow);  /* hand */
+    pivot.rotation.z=sd*0.06;
+    return {pivot:pivot,elbow:elbow};
+  }
+  /* legs: hip pivot -> thigh block, knee pivot -> shin + shoe block */
+  function legPivot(sd){
+    var pivot=new THREE.Group();pivot.position.set(sd*0.14,-0.08,0);hips.add(pivot);
+    mesh(rbox(0.22,0.38,0.25,0.05),pantsM,0,-0.16,0,pivot);
+    var knee=new THREE.Group();knee.position.set(0,-0.36,0);pivot.add(knee);
+    mesh(rbox(0.19,0.34,0.21,0.045),pantsM,0,-0.15,0,knee);
+    mesh(rbox(0.20,0.08,0.22,0.02),accentM,0,-0.28,0,knee);     /* sock stripe */
+    var ankle=new THREE.Group();ankle.position.set(0,-0.34,0);knee.add(ankle);
+    mesh(rbox(0.21,0.11,0.36,0.04),shoeM,0,-0.045,0.055,ankle); /* shoe */
+    mesh(rbox(0.22,0.045,0.38,0.015),soleM,0,-0.105,0.055,ankle);
+    mesh(rbox(0.21,0.05,0.10,0.02),accentM,0,-0.02,0.20,ankle); /* toe cap */
+    return {pivot:pivot,knee:knee,ankle:ankle};
+  }
+  var aL=armPivot(-1),aR=armPivot(1),lL=legPivot(-1),lR=legPivot(1);
+  g.scale.setScalar(female?0.89:0.92);
+  g.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+    if(o.material){o.material.transparent=false;o.material.opacity=1;}}});
+  return {group:g,blocky:true,hips:hips,hipsBaseY:hipY,chest:chest,head:head,
+    legL:lL.pivot,legR:lR.pivot,shinL:lL.knee,shinR:lR.knee,
+    footL:lL.ankle,footR:lR.ankle,armL:aL.pivot,armR:aR.pivot,
+    foreL:aL.elbow,foreR:aR.elbow};
+}
+
 function buildCharacter(opts){
   opts=opts||{};
-  if(!opts.bare&&typeof RIGGED_HUMAN!=='undefined'){
-    var rh=buildRiggedHuman();
-    var dummy2=function(){var o=new THREE.Group();rh.group.add(o);return o;};
-    return {group:rh.group,rigged:rh,mixer:rh.mixer,setAnim:rh.setAnim,
-      hips:dummy2(),hipsBaseY:0.94,chest:dummy2(),legL:dummy2(),legR:dummy2(),
-      armL:dummy2(),armR:dummy2(),head:dummy2(),shinL:dummy2(),shinR:dummy2(),
-      footL:dummy2(),footR:dummy2(),foreL:dummy2(),foreR:dummy2(),imported:true};
-  }
-  if(!opts.bare&&typeof REAL_MODELS!=='undefined'&&REAL_MODELS.human){
-    /* imported CC0 motorcycle racer (mint.gg) — proper 3D man.
-       Dummy pivots keep sitting/ski pose code happy. */
-    var ig=new THREE.Group();
-    var body=realModelMesh('human',0xffffff,0.65,0.0);var hm=REAL_MODELS.human,hsc=1.76/(hm.max[1]-hm.min[1]);body.scale.setScalar(hsc);body.position.y=-hm.min[1]*hsc;body.userData.noOutline=true;
-    ig.add(body);
-    var dummy=function(){var o=new THREE.Group();ig.add(o);return o;};
-    var dArmL=dummy(),dArmR=dummy(),dForeL=dummy(),dForeR=dummy(),
-        dLegL=dummy(),dLegR=dummy(),dShinL=dummy(),dShinR=dummy(),
-        dFootL=dummy(),dFootR=dummy(),dHips=dummy(),dChest=dummy(),dHead=dummy();
-    return {group:ig,hips:dHips,hipsBaseY:0.94,chest:dChest,
-      legL:dLegL,legR:dLegR,armL:dArmL,armR:dArmR,head:dHead,
-      shinL:dShinL,shinR:dShinR,footL:dFootL,footR:dFootR,
-      foreL:dForeL,foreR:dForeR,imported:true};
-  }
+  return buildBlockyCharacter(opts);
+}
+function buildCharacterLegacy(opts){
+  opts=opts||{};
   var female=opts.gender==='female';
   var g=new THREE.Group();
   var jacketColor=opts.jacket||(female?0x1a6a76:0x46586a),
@@ -4444,12 +4514,9 @@ function buildF1Car(cfg){
 var state='garage';            /* garage | foot | bike | plane | done */
 var bikeObj=null,riderObj=null,characterObj=buildCharacter({gender:CFG.rider});
 characterObj.group.visible=false;scene.add(characterObj.group);
-var garageHuman=null;
-if(typeof RIGGED_HUMAN!=='undefined'){
-  garageHuman=buildRiggedHuman();
-  garageHuman.group.position.set(GARAGE.x-3.4,GARAGE.floorY+0.17,GARAGE.z+3.2);
-  garageHuman.group.rotation.y=2.6;scene.add(garageHuman.group);
-}
+var garageHuman=buildCharacter({gender:CFG.rider});
+garageHuman.group.position.set(GARAGE.x-3.4,GARAGE.floorY+0.17,GARAGE.z+3.2);
+garageHuman.group.rotation.y=2.6;scene.add(garageHuman.group);
 var bikePos=V3(GARAGE.x,GARAGE.floorY+0.17,GARAGE.z);
 var bikeHeading=-Math.PI/2;    /* facing west, out of the garage */
 var bikeSpeed=0,bikeLean=0,steerVis=0,parkedLean=0.14;
@@ -9555,7 +9622,7 @@ function owSit(seat){
   blip(520,0.09,0.05);
 }
 function owStand(){
-  characterObj.group.scale.setScalar(characterObj.rigged?0.53:1);characterObj.group.rotation.z=0;
+  characterObj.group.scale.setScalar(CFG.rider==='female'?0.89:0.92);characterObj.group.rotation.z=0;
   var seat=OW.sitting;OW.sitting=null;OW.sip=null;
   if(typeof owSipGroup!=='undefined'&&owSipGroup)owSipGroup.visible=false;
   if(seat){
@@ -9568,26 +9635,9 @@ function owStand(){
 }
 function owSitPose(){
   var c=characterObj;
-  if(c.rigged){
-    c.group.position.copy(playerPos);c.group.position.y-=0.06;
-    c.group.rotation.y=playerHeading;c.group.rotation.x=0;c.group.rotation.z=0;
-    c.group.scale.setScalar(0.53);
-    c.setAnim('SitDown',1);
-    if(typeof owSipTick==='function')owSipTick();
-    return;
-  }
-  if(c.imported){ /* static 3D human: settle onto bench, slight sway */
-    c.group.position.copy(playerPos);c.group.position.y-=0.42;
-    c.group.rotation.y=playerHeading;c.group.rotation.x=0.06;
-    c.group.rotation.z=(typeof OW!=='undefined'&&OW.sip&&OW.sip.kind==='beer')
-      ?Math.sin(performance.now()/900)*0.035*(1+owDrunkLevel()*0.4):0;
-    c.group.scale.set(1,0.82,1);
-    if(typeof owSipTick==='function')owSipTick();
-    return;
-  }
   c.group.position.copy(playerPos);
   c.group.rotation.y=playerHeading;c.group.rotation.x=0;c.group.rotation.z=0;
-  c.hips.position.y=0.56;c.hips.rotation.set(0,0,0);
+  c.hips.position.y=0.62;c.hips.rotation.set(0,0,0);
   c.legL.rotation.x=-1.42;c.legR.rotation.x=-1.42;
   c.legL.rotation.z=0.06;c.legR.rotation.z=-0.06;
   c.shinL.rotation.x=1.38;c.shinR.rotation.x=1.38;
@@ -11092,15 +11142,8 @@ var owSkisInit=false,owHugSeen=0,owRaceSeen=0,owRaceLapSeen=0;
 function owTick(dt,tNow){
   owDrunkTick();
   if(typeof tickDoors==='function')tickDoors();
-  if(typeof garageHuman!=='undefined'&&garageHuman)garageHuman.mixer.update(0.016);
-  if(typeof characterObj!=='undefined'&&characterObj.rigged){
-    characterObj.mixer.update(0.016);
-    if(!(typeof OW!=='undefined'&&OW.sitting)){
-      var moving=(state==='foot'&&typeof walkSpeed!=='undefined'&&Math.abs(walkSpeed)>0.4);
-      characterObj.setAnim(moving?(Math.abs(walkSpeed)>4.5?'Run':'Walk'):'Idle',
-        moving?Math.min(1.6,Math.abs(walkSpeed)/2.2):1);
-    }
-  }
+  if(typeof garageHuman!=='undefined'&&garageHuman&&state==='garage')
+    animateWalk(garageHuman,tNow*1.6,0);   /* solid blocky figure idling by the vehicle */
   if(typeof tickDebris==='function')tickDebris(0.016);
   if(!owSkisInit){owSkisInit=true;owAttachSkis();}
   owRaceTick(dt);
