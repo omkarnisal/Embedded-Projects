@@ -581,7 +581,7 @@
       The <b>Tiger</b> is an ADV — grass costs it nothing: same speed, same grip as tarmac. The Ronin copes, the H2R hates it.<br>
       <b>Moon portal</b> at the south end of town — ride through for a low-gravity lap, portal back behind you.<br>
       <b>South Beach</b> is off the coast-road bend before the beach shacks — your beach house, pier and volleyball net, first stop on the route. Past the night camp the road keeps climbing to <b>Snow Point</b>: snow banks, a cabin and a frozen pond above the hill station.<br>
-      <b>Open world</b> — <b>M</b> big map (or tap the minimap): every place marked, dashed line to your mission. <b>N</b> Sunday board: missions + five <b>heavy tasks</b> (snow delivery, moon lap race, plane check, beach party, ghat night run — Billi accessories as rewards), five daily tasks resetting <b>6 PM IST</b>, coins, location shops (garage / beach house / Moon stalls). <b>G</b> interact: cutting chai at the Sinhagad Road tapri, petrol at <b>HP</b> (town), <b>Shell</b> (coast) and <b>Jio</b> (hill station) pumps (watch the fuel gauge — rain makes tarmac slippery, fog swallows the ghat). Tank dry in the middle of nowhere? Stop by the bike and <b>G</b> calls the garage — full tank delivered in a few seconds at double the pump price; if you cannot pay, the rest is udhaar, deducted from your next earnings. <b>V</b> photo mode, <b>B</b> pillion (near your multiplayer partner = their backseat; <b>G</b> hug / pillion hug), <b>R</b> weather. <b>Cars too</b> — 911, M8, Mercedes SUV EV, Rolls Royce in the garage, all unlocked, interior view on C. <b>Race track</b>: 🏎 F1 Race portal just southwest of Sunday Airport, outside the airport gate (pulsing orange marker on the map, tall orange beacon + signposts in the world; exit the gate and turn left/south) — F1 cars only, all 10 team liveries, free laps or live race with friends. Crashes hurt (❤️ HP) and can throw you off; hospital is south of town. Benches everywhere — <b>G</b> to sit. Snow on foot — <b>G</b> for skis. <b>People</b> greet you when you ride up — Raju at the tapri, Bhau at the pump, Meera the lifeguard, Kaka Joseph on the pier, Rosa aunty at the Beach Shack, Tenzin at camp — <b>G</b> to talk back with dialogue options (chai and petrol live in their chats too). <b>K</b> brings Billi the cat: backpack on the bike, hops out and follows you on foot. Fish leap out of the sea all along the coast. Progress saves on this device. Voice chat lives in Ride together — both riders tap Voice and allow the mic.<br>
+      <b>Open world</b> — <b>M</b> big map (or tap the minimap): every place marked, dashed line to your mission. <b>N</b> Sunday board: missions + five <b>heavy tasks</b> (snow delivery, moon lap race, plane check, beach party, ghat night run — Billi accessories as rewards), five daily tasks resetting <b>6 PM IST</b>, coins, location shops (garage / beach house / Moon stalls). <b>G</b> interact: cutting chai at the Sinhagad Road tapri, petrol at <b>HP</b> (town), <b>Shell</b> (coast) and <b>Jio</b> (hill station) pumps (watch the fuel gauge — rain makes tarmac slippery, fog swallows the ghat). Tank dry in the middle of nowhere? Stop by the bike and <b>G</b> calls the garage — full tank delivered in a few seconds at double the pump price; if you cannot pay, the rest is udhaar, deducted from your next earnings. <b>V</b> photo mode, <b>B</b> pillion (near your multiplayer partner = their backseat; <b>G</b> hug / pillion hug), <b>R</b> weather. <b>Cars too</b> — 911, M8, Mercedes SUV EV, Rolls Royce in the garage, all unlocked, interior view on C. <b>Race track</b>: 🏎 F1 Race portal just southwest of Sunday Airport, outside the airport gate (pulsing orange marker on the map, tall orange beacon + signposts in the world; exit the gate and turn left/south) — F1 cars only, all 10 team liveries, free laps or live race with friends. Crashes hurt (❤️ HP) and can throw you off; hospital is south of town. Benches everywhere — <b>G</b> to sit. At the tapri, Raju also does <b>chai + sutta</b> on the bench; in town the <b>beer shoppe</b> (🍺 on the map) pours Budweiser Magnum and Elephant — sit and drink. Snow on foot — <b>G</b> for skis. <b>People</b> greet you when you ride up — Raju at the tapri, Bhau at the pump, Meera the lifeguard, Kaka Joseph on the pier, Rosa aunty at the Beach Shack, Tenzin at camp — <b>G</b> to talk back with dialogue options (chai and petrol live in their chats too). <b>K</b> brings Billi the cat: backpack on the bike, hops out and follows you on foot. Fish leap out of the sea all along the coast. Progress saves on this device. Voice chat lives in Ride together — both riders tap Voice and allow the mic.<br>
       Pune corner: Sinhagad Road through town, Khadakwasla Lake east of town, Lonavala sign at the garage gate. And on the Moon… look north.
     </div>
     <button class="set-btn wide" id="set-close" type="button">Back to the ride</button>
@@ -644,6 +644,7 @@
       <span>&#127968; Beach house</span>
       <span>&#9981; Petrol</span>
       <span>&#9749; Chai tapri</span>
+      <span>&#127866; Beer shoppe</span>
       <span>&#9992;&#65039; Airport</span>
       <span>&#10052;&#65039; Snow Point</span>
       <span>&#9978; Night Camp</span>
@@ -6998,6 +6999,7 @@ function buildMapBase(moon,W,H,detail){
      ring + labelled pill are drawn live in drawMap so YOU can't hide it */
   pin(mx(256),mz(724),'🏎','#e85d04',pr*1.45);
   pin(mx(OW_TAPRI.x),mz(OW_TAPRI.z),'☕','#a8781e',pr);
+  pin(mx(OW_BEER.x),mz(OW_BEER.z),'🍺','#274435',pr);
   if(detail){
     pin(mx(GARAGE.x),mz(GARAGE.z),'🔧','#5a4a8a',pr);
     var ls=0.025,off=W*0.026;
@@ -7009,6 +7011,7 @@ function buildMapBase(moon,W,H,detail){
     OW_PUMPS.forEach(function(pu){
       label(pu.name+' petrol',mx(pu.x)+off,mz(pu.z),ls,'#ffb0a0','left');});
     label('Chai tapri',mx(OW_TAPRI.x)-off,mz(OW_TAPRI.z),ls,'#ffe3a0','right');
+    label('Beer shoppe',mx(OW_BEER.x)+off,mz(OW_BEER.z),ls,'#b8e6b0','left');
     label('Garage',mx(GARAGE.x)-W*0.078,mz(GARAGE.z)-W*0.036,ls,'#d8ccff');
     label('Hospital',mx(128)+off,mz(818),ls,'#ffb0a0','left');
     /* no static 'Race portal' label here: it sat under the apron/YOU marker.
@@ -7909,6 +7912,7 @@ window.addEventListener('pagehide',function(){if(mpRole)mpSendBye();});
    voice chat over the ride-together connection. One module, small hooks
    into the systems above; progress saves locally (see OW core). */
 var OW_TAPRI={x:40,z:596},OW_LAKE={x:215,z:470};
+var OW_BEER={x:212,z:620},OW_BEER_NPC=null;
 var OW_PUMPS=[{name:'HP',x:112,z:624},{name:'Shell',x:-230,z:96},{name:'Jio',x:60,z:-722}];
 var OW_PUMP=OW_PUMPS[0];
 var OW_PHOTO_SPOTS=[
@@ -8160,6 +8164,26 @@ function owNPC(x,z,ry,opts,role){
     {bare:true,gender:'male',jacket:0x2f5d8a,pants:0x2e3d55,skin:0x9a6a4a},'regular');
   owNPC(OW_TAPRI.x+1.9,OW_TAPRI.z-1.7,-0.4,
     {bare:true,gender:'female',jacket:0xc45a7a,pants:0x2c3036,skin:0xb07d55},'regular');
+  /* beer shoppe in town: sit outside, Magnum + Elephant on the menu */
+  house(OW_BEER.x,OW_BEER.z,0,10,7.5,4.4,0x4a3428,MAT.roof,{y:2,porch:true,doorColor:0x2a1c12});
+  var beerBoard=mesh(new THREE.PlaneGeometry(7.6,1.6),
+    toonMat({map:signTex(['BEER SHOPPE','Budweiser Magnum · Elephant'],'#1c2a1e','#ffe3bd'),roughness:0.7}),
+    OW_BEER.x,5.9,OW_BEER.z+3.92,scene);
+  beerBoard.castShadow=false;
+  var beerMenu=mesh(new THREE.PlaneGeometry(2.2,2.6),
+    toonMat({map:signTex(['MENU','Magnum 120c','Elephant 90c'],'#20262e','#f2f0e6'),roughness:0.85}),
+    OW_BEER.x+4.4,3.4,OW_BEER.z+3.92,scene);
+  beerMenu.castShadow=false;
+  [[-4,12.5],[4,12.5]].forEach(function(tp){
+    mesh(new THREE.CylinderGeometry(0.85,0.85,0.08,18),MAT.wood,OW_BEER.x+tp[0],2.78,OW_BEER.z+tp[1],scene);
+    mesh(new THREE.CylinderGeometry(0.07,0.07,0.72,8),MAT.darkMetal,OW_BEER.x+tp[0],2.4,OW_BEER.z+tp[1],scene);
+    mesh(new THREE.CylinderGeometry(0.09,0.11,0.42,10),std(0x2e5d33,0.35,0.1),OW_BEER.x+tp[0]+0.3,3.03,OW_BEER.z+tp[1],scene);
+    mesh(new THREE.CylinderGeometry(0.09,0.11,0.42,10),std(0x6b3a1a,0.35,0.1),OW_BEER.x+tp[0]-0.32,3.03,OW_BEER.z+tp[1]+0.15,scene);
+  });
+  mesh(new THREE.BoxGeometry(2.6,0.08,0.9),MAT.wood,OW_BEER.x,2.72,OW_BEER.z+14.6,scene);
+  stringLights(V3(OW_BEER.x-5,5.6,OW_BEER.z+5),V3(OW_BEER.x+5,5.6,OW_BEER.z+5),0.5,9);
+  OW_BEER_NPC=owNPC(OW_BEER.x-2.2,OW_BEER.z+8.6,0,
+    {bare:true,gender:'male',jacket:0x274435,pants:0x2c3036,skin:0x8a5a3a},'beer');
   /* petrol pump attendant + price totem */
   owNPC(OW_PUMP.x+3.4,OW_PUMP.z+2.2,-2.2,
     {bare:true,gender:'male',jacket:0xb3402f,pants:0x2c3036,skin:0x9a6a4a},'pump');
@@ -8883,7 +8907,7 @@ function owFishTick(dt,tNow,focus){
 
 /* ---------- talking NPCs: greetings, dialogue options ---------- */
 var OW_NPC_NAMES={chaiwala:'Raju',pump:'Bhau',guard:'Meera',fisher:'Kaka Joseph',
-  shack:'Rosa aunty',camp:'Tenzin'};
+  shack:'Rosa aunty',camp:'Tenzin',beer:'Dada'};
 (function owNameNPCs(){
   var regulars=['Vikram','Sneha'],ri=0;
   owNPCs.forEach(function(npc){
@@ -8917,6 +8941,8 @@ var OW_TALK={
       else
         opts.push({label:'☕ Cutting chai, please (10c)',close:true,
           act:function(){owBuyChai();}});
+      opts.push({label:'☕🚬 Chai + sutta, bench pe (25c)',close:true,
+        act:function(){owChaiSutta();}});
       opts.push({label:'Any gossip from the road?',
         reply:function(){return ['Tiger wala sahab kal grass pe full speed gaya. Bola, "ADV hai bhai!"',
           'Airport pe plane ready khada hai. East side, map pe ✈ dekho — M dabao.',
@@ -8929,6 +8955,16 @@ var OW_TALK={
         act:function(){owShowBubble('🐱 Billi','Lap lap lap… prrr. 💗',3000);}});
       return opts;
     }},
+  beer:{
+    title:'Dada · beer shoppe',
+    greet:function(){return 'Baitho baitho. Magnum hai, Elephant hai. Sunday hai, aaram se.';},
+    options:function(){return [
+      {label:'🍺 Budweiser Magnum (120c)',close:true,
+       act:function(){owDrinkBeer('Budweiser Magnum',120,0x8a1f1f);}},
+      {label:'🐘 Elephant beer (90c)',close:true,
+       act:function(){owDrinkBeer('Elephant beer',90,0x2e5d33);}},
+      {label:'Bas baithna hai, hawa khani hai',
+       reply:'Bench tumhara hai. G dabake baith jao, koi jaldi nahi.'}];}},
   regular:{
     title:'Tapri regular',
     greet:function(npc){return npc.name==='Sneha'
@@ -9241,6 +9277,7 @@ var OW_SEATS=[
   {name:'camp-fire bench',x:161.5,z:-789.5,ry:2.36,moon:false},
   {name:'Snow Point bench',x:59,z:-999,ry:Math.PI,moon:false},
   {name:'tapri bench',x:35.5,z:589.5,ry:Math.PI,moon:false},
+  {name:'beer shoppe bench',x:212,z:633.5,ry:0,moon:false},
   {name:'banner bench',x:0,z:3332,ry:Math.PI,moon:true}
 ];
 (function owBenches(){
@@ -9267,7 +9304,8 @@ function owSit(seat){
   blip(520,0.09,0.05);
 }
 function owStand(){
-  var seat=OW.sitting;OW.sitting=null;
+  var seat=OW.sitting;OW.sitting=null;OW.sip=null;
+  if(typeof owSipGroup!=='undefined'&&owSipGroup)owSipGroup.visible=false;
   if(seat){
     playerPos.x+=Math.sin(seat.ry)*0.85;
     playerPos.z+=Math.cos(seat.ry)*0.85;
@@ -9288,6 +9326,7 @@ function owSitPose(){
   c.armL.rotation.z=0.22;c.armR.rotation.z=-0.22;
   c.foreL.rotation.x=-0.55;c.foreR.rotation.x=-0.55;
   c.chest.rotation.x=0.04;
+  if(typeof owSipTick==='function')owSipTick();
 }
 
 /* ---------- skiing in the snow ---------- */
@@ -10007,6 +10046,85 @@ function owBuyChai(){
   boost=1;OW.hp=Math.min(100,OW.hp+15);blip(1175,0.16,0.06);
   owEvent('tapriChai',1);
 }
+/* ---------- chai+sutta / beer: sit, sip, smoke ---------- */
+var owSipGroup=null;
+function owStartSip(kind,label,bottleColor){
+  if(owSipGroup){scene.remove(owSipGroup);owSipGroup=null;}
+  var g=new THREE.Group();scene.add(g);owSipGroup=g;
+  var puffs=[];
+  if(kind==='chai'){
+    var glass=mesh(new THREE.CylinderGeometry(0.045,0.035,0.11,10),
+      std(0xd98a3a,0.3,0.1),0.30,0,0.34,g);glass.castShadow=false;
+    var cig=mesh(new THREE.CylinderGeometry(0.008,0.008,0.09,6),
+      std(0xf2f0e6,0.8),-0.30,0.02,0.34,g);
+    cig.rotation.z=1.2;cig.castShadow=false;
+    var tip=mesh(new THREE.SphereGeometry(0.012,8,6),
+      toonMat({color:0xff6a2a,emissive:0xff4a00,emissiveIntensity:2}),-0.345,0.045,0.34,g);
+    tip.castShadow=false;
+  }else{
+    var bottle=mesh(new THREE.CylinderGeometry(0.045,0.055,0.30,12),
+      std(bottleColor||0x2e5d33,0.25,0.1),0.30,0.08,0.34,g);bottle.castShadow=false;
+    mesh(new THREE.CylinderGeometry(0.016,0.038,0.12,10),
+      std(bottleColor||0x2e5d33,0.25,0.1),0.30,0.29,0.34,g).castShadow=false;
+    mesh(new THREE.CylinderGeometry(0.057,0.057,0.11,12),
+      std(0xf2ead8,0.7),0.30,0.06,0.34,g).castShadow=false;
+  }
+  for(var pi=0;pi<6;pi++){
+    var puff=mesh(new THREE.SphereGeometry(0.035,8,6),
+      new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.35,depthWrite:false}),
+      kind==='chai'?-0.345:0.30,0.1,0.34,g);
+    puff.castShadow=false;puff.userData.ph=pi/6;puffs.push(puff);
+  }
+  OW.sip={kind:kind,label:label,puffs:puffs};
+}
+function owSipTick(){
+  if(!OW.sip||!owSipGroup)return;
+  if(!OW.sitting){owSipGroup.visible=false;return;}
+  owSipGroup.visible=true;
+  var t=performance.now()/1000,ph=t%5;
+  var raise=ph>3.1?Math.sin(Math.min(1,(ph-3.1)/1.4)*Math.PI):0;
+  var fx=Math.sin(playerHeading),fz=Math.cos(playerHeading);
+  owSipGroup.position.set(playerPos.x+fx*(0.12-raise*0.10),
+    playerPos.y+0.92+raise*0.34,playerPos.z+fz*(0.12-raise*0.10));
+  owSipGroup.rotation.y=playerHeading;
+  OW.sip.puffs.forEach(function(puff){
+    var k=((t*0.35)+puff.userData.ph)%1;
+    puff.position.y=0.08+k*0.55;
+    puff.position.x=(OW.sip.kind==='chai'?-0.345:0.30)+Math.sin(t*2+k*6)*0.03*k;
+    var sc=0.6+k*1.8;puff.scale.set(sc,sc,sc);
+    puff.material.opacity=0.32*(1-k);
+  });
+  if(OW.sip.kind==='beer')
+    characterObj.group.rotation.z=Math.sin(t*0.9)*0.03;
+}
+function owSeatByName(name){
+  var found=null;OW_SEATS.forEach(function(seat){if(seat.name===name)found=seat;});
+  return found;
+}
+function owChaiSutta(){
+  if(!owSpend(25)){
+    showToast('Coins kam hai','Chai + sutta 25c hai. Mission karke aao, bench yahi hai.',4200);return;
+  }
+  var seat=owSeatByName('tapri bench');
+  if(seat&&state==='foot')owSit(seat);
+  owStartSip('chai','Chai + sutta');
+  boost=1;OW.hp=Math.min(100,OW.hp+10);blip(1175,0.16,0.06);
+  showToast('☕🚬 Chai + sutta · −25 coins',
+    'Bench pe baith gaye. Cutting garam, sutta sulga, duniya slow. G se uthna.',5600);
+  owEvent('tapriChai',1);
+}
+function owDrinkBeer(name,price,color){
+  if(!owSpend(price)){
+    showToast('Coins kam hai',name+' '+price+'c hai. Dada udhaar nahi deta.',4200);return;
+  }
+  var seat=owSeatByName('beer shoppe bench');
+  if(seat&&state==='foot')owSit(seat);
+  owStartSip('beer',name,color);
+  OW.hp=Math.min(100,OW.hp+20);blip(660,0.18,0.06);
+  setTimeout(function(){blip(880,0.14,0.05);},200);
+  showToast('🍺 '+name+' · −'+price+' coins',
+    'Beer shoppe bench, thandi hawa, koi jaldi nahi. G se uthna — aur haan, peeke tez mat chalana.',6200);
+}
 function owPetrolPrice(){return Math.ceil((100-OW.fuel)/4);}  /* pump price, full fill */
 function owRescueCost(){return owPetrolPrice()*2;}            /* garage delivery: double */
 function owCallPetrol(){
@@ -10115,6 +10233,9 @@ function owFindInteract(){
   if(dist(OW_TAPRI.x,OW_TAPRI.z)<7)
     return {label:(OW.objective&&OW.objective.id==='chai'&&OW.objective.stage==='pickup')
       ?'Pick up chai · G':'Cutting chai 10c · G',fn:owBuyChai};
+  if(dist(OW_BEER.x,OW_BEER.z+8)<9&&OW_BEER_NPC)
+    return {label:'🍺 Beer shoppe · Magnum / Elephant · G',
+      fn:function(){owOpenDialogue(OW_BEER_NPC);}};
   if(nearPump&&distToBike()<10)
     return {label:'Refuel · '+nearPump.name+' · G',
       fn:(function(pu){return function(){owRefuel(pu.name);};})(nearPump)};
