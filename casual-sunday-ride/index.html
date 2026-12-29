@@ -1451,8 +1451,8 @@ var BUMP_GROUND=false;
   var SIZE=3400,SEG=TIER.terrainSeg;
   var geo=new THREE.PlaneGeometry(SIZE,SIZE,SEG,SEG);geo.rotateX(-Math.PI/2);
   var pos=geo.attributes.position,colors=new Float32Array(pos.count*3);
-  var cGrass=new THREE.Color(0x2ee6a8),cLight=new THREE.Color(0xb6ff7a),cDry=new THREE.Color(0xffb7d5),
-      cRock=new THREE.Color(0xb9a7ff),cSand=new THREE.Color(0xffe3f1),cPine=new THREE.Color(0x00b8a9),
+  var cGrass=new THREE.Color(0x3fae4a),cLight=new THREE.Color(0x8fd45a),cDry=new THREE.Color(0xd9b96a),
+      cRock=new THREE.Color(0x8a8f9a),cSand=new THREE.Color(0xf2ddae),cPine=new THREE.Color(0x1e6b4a),
       cGravel=new THREE.Color(0xffe9a8),cSnow=new THREE.Color(0xffffff),tmp=new THREE.Color();
   /* spatial grid of road samples: on the ghat switchbacks a terrain
      vertex can sit beside TWO legs at once (one 18 m above the other).
@@ -1517,7 +1517,7 @@ var BUMP_GROUND=false;
 })();
 
 /* ocean */
-var oceanUni={uTime:{value:0},uDeep:{value:new THREE.Color(0x5a3df0)},uSky:{value:new THREE.Color(0x37f2e2)},
+var oceanUni={uTime:{value:0},uDeep:{value:new THREE.Color(0x14507a)},uSky:{value:new THREE.Color(0x2fb7c9)},
   uSun:{value:new THREE.Color(0xfff0d0)},uFoam:{value:1},uDetail:{value:0}};
 var ocean=new THREE.Mesh(new THREE.PlaneGeometry(2100,3600),new THREE.ShaderMaterial({
   transparent:true,uniforms:oceanUni,
@@ -1577,7 +1577,7 @@ function ribbon(width,yOff,mat,uvScale,skirt,drop,offset){
 var asphaltTex=canvasTex(512,512,function(g,w,h){
   /* clean anime tarmac: flat blue-grey, crisp painted lines, no grain,
      no cracks, no speckle — that noise was the 'bad road quality' */
-  g.fillStyle='#4b3a75';g.fillRect(0,0,w,h);
+  g.fillStyle='#35424f';g.fillRect(0,0,w,h);
   g.fillStyle='rgba(255,255,255,.045)';g.fillRect(w*0.30,0,w*0.40,h); /* soft centre sheen band */
   g.fillStyle='#ffffff';g.fillRect(14,0,16,h);g.fillRect(w-30,0,16,h); /* edge lines */
   g.fillStyle='#ffd23e';g.fillRect(w/2-7,18,14,176);g.fillRect(w/2-7,324,14,176); /* centre dashes */
@@ -1592,7 +1592,7 @@ var BUMP=false;
    skirt folded over itself and laid tan slabs across the tarmac
    (reported repeatedly). One flat tarmac strip only, its side wall
    dropping 1.6 m into the terrain so no gap shows at the edge. */
-ribbon(12.0,0.30,toonMat({color:0x4b3a75,
+ribbon(12.0,0.30,toonMat({color:0x35424f,
   polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),13,0,1.6);
 /* crisp painted lines as geometry (never blurry, any distance):
    white edge lines + yellow centre dashes following the curve */
@@ -3131,7 +3131,7 @@ function addConsole(parent,x,y,z,tiltX,w,h){
   return {canvas:cv,tex:tex,group:grp};
 }
 function addTwinDials(parent,x,y,z){
-  var grp=new THREE.Group();grp.position.set(x,y,z);grp.rotation.x=-0.5;parent.add(grp);
+  var grp=new THREE.Group();grp.position.set(x,y,z);grp.rotation.x=-0.62;grp.scale.setScalar(0.62);parent.add(grp);
   function pod(px){
     var cv=document.createElement('canvas');cv.width=256;cv.height=256;
     var tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
@@ -3297,7 +3297,7 @@ function buildCafeRacer(cfg){
   var lensMat=toonMat({color:0xf4ecd8,emissive:0xffe9c0,emissiveIntensity:0.25,roughness:0.22});
   var drlMat=toonMat({color:0xffffff,emissive:0xf4f8ff,emissiveIntensity:0.4,roughness:0.3});
   var tailMat=toonMat({color:0x8a1420,emissive:0xd92030,emissiveIntensity:0.7,roughness:0.35});
-  var cons=addTwinDials(tilt,0,1.20,0.30);
+  var cons=addTwinDials(tilt,0,1.16,0.34);
   var mirrors=[];
   [-1,1].forEach(function(sd){
     var mg=new THREE.Object3D();mg.position.set(sd*0.47,1.27,0.30);tilt.add(mg);
@@ -3306,8 +3306,8 @@ function buildCafeRacer(cfg){
   return {root:root,tilt:tilt,fork:fork,frontWheel:frontWheel,rearWheel:rearWheel,stand:stand,
     lensMat:lensMat,drlMat:drlMat,tailMat:tailMat,
     flame:addFlame(tilt,V3(0.20,0.42,-1.02)),headSpot:addHeadSpot(tilt,0.92,0.85),
-    consoleCanvas:cons.speed.canvas,consoleTex:cons.speed.tex,twinDials:cons,displayName:'CAFE GT',wheelR:0.36,mirrors:mirrors,
-    shifter:addShifter(tilt,-0.20,0.34,-0.05),eye:[1.42,-0.30,-0.08],
+    consoleCanvas:cons.speed.canvas,consoleTex:cons.speed.tex,twinDials:cons,consGroup:cons.group,consoleKind:'cafe',displayName:'CAFE GT',wheelR:0.36,mirrors:mirrors,
+    shifter:addShifter(tilt,-0.20,0.34,-0.05),eye:[1.56,-0.60,-0.17],
     ergo:{hip:[0.95,-0.38],shoulder:[1.38,-0.12],head:[1.62,-0.05],
       elbow:[0.38,1.08,0.02],knee:[0.26,0.62,0.02],foot:[0.24,0.36,-0.10],bootTilt:0},
     gripY:1.12,gripZ:0.34,gripX:0.34,seatY:0.92};
@@ -3319,6 +3319,8 @@ function buildImportedBike(key,cfg){
   var old=null;
   b.tilt.children.forEach(function(c){if(c.isMesh&&c.geometry&&c.geometry.attributes&&c.geometry.attributes.uv&&!old)old=c;});
   if(old)b.tilt.remove(old);
+  if(b.consGroup)b.tilt.remove(b.consGroup);
+  b.twinDials=null;b.consoleKind=key;
   var body=realModelMesh(key,0xffffff,0.55,0.3);
   var m=REAL_MODELS[key],sc=1.08;
   body.scale.setScalar(sc);body.position.y=-m.min[1]*sc;
@@ -3327,6 +3329,18 @@ function buildImportedBike(key,cfg){
   if(key==='adv'){b.ergo={hip:[1.02,-0.34],shoulder:[1.48,-0.16],head:[1.72,-0.10],elbow:[0.42,1.16,0.02],knee:[0.28,0.66,0.04],foot:[0.25,0.38,-0.08],bootTilt:0};b.gripY=1.24;b.gripZ=0.30;b.gripX=0.38;}
   if(key==='naked'){b.ergo={hip:[0.98,-0.38],shoulder:[1.42,-0.14],head:[1.66,-0.08],elbow:[0.42,1.10,0.0],knee:[0.27,0.62,0.0],foot:[0.24,0.37,-0.08],bootTilt:0};b.gripY=1.18;b.gripZ=0.30;b.gripX=0.40;}
   if(key==='bobber'||key==='cruiser'){b.ergo={hip:[0.82,-0.44],shoulder:[1.30,-0.30],head:[1.56,-0.26],elbow:[0.40,1.02,-0.02],knee:[0.28,0.58,0.16],foot:[0.25,0.34,0.10],bootTilt:0};b.gripY=1.10;b.gripZ=0.26;b.gripX=0.38;}
+  /* each model's own console, at its bar/tank position, own style:
+     sport=wide TFT, adv=tall TFT, naked=small round, bobber=tiny
+     bar pod, cruiser=tank pod. No shared GT dials. */
+  var cpos={sport:[0,1.10,0.42,0.55,0.20,0.11],adv:[0,1.26,0.34,0.5,0.15,0.19],
+    naked:[0,1.20,0.34,0.6,0.11,0.11],bobber:[0,1.12,0.28,0.65,0.09,0.09],
+    cruiser:[0,1.02,0.10,0.95,0.13,0.10]}[key]||[0,1.15,0.34,0.55,0.16,0.11];
+  var cons2=addConsole(b.tilt,cpos[0],cpos[1],cpos[2],cpos[3],cpos[4],cpos[5]);
+  b.consGroup=cons2.group;b.consoleCanvas=cons2.canvas;b.consoleTex=cons2.tex;
+  b.eye=[1.58,-0.62,-0.16];
+  if(key==='sport')b.eye=[1.48,-0.66,-0.14];
+  if(key==='adv')b.eye=[1.72,-0.60,-0.15];
+  if(key==='bobber'||key==='cruiser')b.eye=[1.52,-0.64,-0.15];
   return b;
 }
 function buildRonin(cfg){var b=buildCafeRacer(cfg);b.root.scale.setScalar(1.0);return b;}
@@ -3343,6 +3357,54 @@ function drawConsole(bike,speedKmh,gear,rpmFrac,engineOn,boost){
   }
   var g=bike.consoleCanvas.getContext('2d');
   var W=512,H=336;
+  var ck=bike.consoleKind;
+  if(ck&&ck!=='cafe'){
+    var styles={sport:['#0a1420','#39d5ff','SPORT'],adv:['#101a12','#7ee787','ADV'],
+      naked:['#141014','#ff9ec4','NAKED'],bobber:['#171208','#ffb35c','BOBBER'],
+      cruiser:['#120f18','#c9a7ff','CRUISER'],p911:['#0c0f14','#e8e2d4','911'],
+      f1:['#0a0a12','#ff5f4c','F1']};
+    var st=styles[ck]||styles.sport;
+    g.fillStyle=st[0];g.fillRect(0,0,W,H);
+    g.strokeStyle=st[1];g.lineWidth=5;g.strokeRect(8,8,W-16,H-16);
+    g.textAlign='center';g.textBaseline='middle';
+    if(ck==='naked'||ck==='bobber'||ck==='cruiser'){
+      /* single round pod face */
+      g.beginPath();g.arc(W/2,H/2,150,0,7);g.fillStyle='#101216';g.fill();
+      g.strokeStyle=st[1];g.lineWidth=6;g.stroke();
+      var a0=Math.PI*0.75,sw=Math.PI*1.5,fr=engineOn?Math.min(1,speedKmh/220):0;
+      for(var ti=0;ti<=10;ti++){var ta=a0+sw*ti/10;
+        g.strokeStyle='#f2ead8';g.lineWidth=4;g.beginPath();
+        g.moveTo(W/2+Math.cos(ta)*122,H/2+Math.sin(ta)*122);
+        g.lineTo(W/2+Math.cos(ta)*140,H/2+Math.sin(ta)*140);g.stroke();}
+      g.strokeStyle='#ff7a2a';g.lineWidth=8;g.lineCap='round';g.beginPath();
+      g.moveTo(W/2,H/2);g.lineTo(W/2+Math.cos(a0+sw*fr)*118,H/2+Math.sin(a0+sw*fr)*118);g.stroke();
+      g.fillStyle='#fff';g.font='800 64px system-ui';g.fillText(String(Math.round(speedKmh)),W/2,H/2+86);
+      g.fillStyle=st[1];g.font='700 26px system-ui';g.fillText(st[2]+' · '+gear,W/2,H/2-86);
+    }else if(ck==='p911'){
+      /* 911 five-dial cluster, centre rev counter */
+      for(var di=-2;di<=2;di++){var dx=W/2+di*96,dr=di===0?86:62;
+        g.beginPath();g.arc(dx,H/2,dr,0,7);g.fillStyle='#15181d';g.fill();
+        g.strokeStyle='#8a8f96';g.lineWidth=4;g.stroke();
+        var df=di===0?(engineOn?rpmFrac:0):(engineOn?Math.min(1,speedKmh/300):0);
+        var da=Math.PI*0.75+Math.PI*1.5*df;
+        g.strokeStyle='#ff7a2a';g.lineWidth=6;g.beginPath();g.moveTo(dx,H/2);
+        g.lineTo(dx+Math.cos(da)*(dr-14),H/2+Math.sin(da)*(dr-14));g.stroke();}
+      g.fillStyle='#fff';g.font='800 44px system-ui';
+      g.fillText(String(Math.round(speedKmh))+' km/h',W/2,H-42);
+    }else{
+      /* TFT styles: sport wide bar, adv tall blocks, f1 shift lights */
+      g.fillStyle=st[1];g.font='800 34px system-ui';g.fillText(st[2],W/2,44);
+      if(ck==='f1'){for(var li=0;li<10;li++){g.beginPath();g.arc(76+li*40,96,14,0,7);
+        g.fillStyle=engineOn&&rpmFrac>li/10?(li>7?'#ff5f4c':'#57d9a3'):'#2a2f36';g.fill();}}
+      g.fillStyle='#fff';g.font='800 128px system-ui';
+      g.fillText(String(Math.round(speedKmh)),W/2,H/2+18);
+      g.fillStyle=st[1];g.font='700 32px system-ui';
+      g.fillText('km/h · GEAR '+gear,W/2,H-52);
+      g.fillStyle='rgba(255,255,255,.15)';g.fillRect(56,H-34,W-112,12);
+      g.fillStyle=st[1];g.fillRect(56,H-34,(W-112)*(engineOn?rpmFrac:0),12);
+    }
+    bike.consoleTex.needsUpdate=true;return;
+  }
   var bg=g.createLinearGradient(0,0,0,H);
   bg.addColorStop(0,engineOn?'#101c28':'#070b10');
   bg.addColorStop(1,engineOn?'#070d14':'#04070a');
@@ -3748,7 +3810,7 @@ function buildRider(bike,gender){
   var g=new THREE.Group();
   var jacketColor=female?0x1a6a76:0x46586a,accent=female?0xe8b84b:0xd96c2a;
   var sleeve=fabricMat(jacketColor),denim=denimMat(0x2e3d55),
-      bootMat=std(0x2a2119,0.78),glove=std(0x3a2a20,0.8);
+      bootMat=std(0x2a2119,0.78),glove=std(0x241a14,0.85);
   var e=bike.ergo;
   var hipY=e.hip[0],hipZ=e.hip[1],shY=e.shoulder[0],shZ=e.shoulder[1];
   var torsoLen=Math.sqrt((shY-hipY)*(shY-hipY)+(shZ-hipZ)*(shZ-hipZ));
@@ -3767,22 +3829,23 @@ function buildRider(bike,gender){
   head.position.set(0,e.head[0],e.head[1]);
   head.rotation.x=-torsoTilt*0.42;
   g.add(head);
-  var limbs=new THREE.Group();g.add(limbs);
+  var limbs=new THREE.Group();g.add(limbs);var upperLimbs=[];
   var hipX=female?0.115:0.125,footL=null,footR=null;
   [-1,1].forEach(function(sd){
     var shoulder=V3(sd*torsoObj.shoulderX,shY,shZ),
         elbow=V3(sd*e.elbow[0],e.elbow[1],e.elbow[2]),
         hand=V3(sd*bike.gripX,bike.gripY+0.008,bike.gripZ);
-    limbSeg(limbs,shoulder,elbow,female?0.064:0.074,female?0.050:0.058,sleeve,true);
-    limbSeg(limbs,elbow,hand,female?0.052:0.060,female?0.038:0.044,sleeve,true);
+    upperLimbs.push(limbSeg(limbs,shoulder,elbow,female?0.058:0.066,female?0.046:0.052,sleeve,true));
+    limbSeg(limbs,elbow,hand,female?0.046:0.052,female?0.034:0.040,sleeve,true);
     /* natural hand wrapped on the grip/wheel: palm over the top,
        four fingers curled round the front and under, thumb inside.
        Grip runs along x on a bike; on a car wheel it is near-vertical. */
     var gloveG=new THREE.Group();gloveG.position.copy(hand);limbs.add(gloveG);
     if(bike.isCar)gloveG.rotation.z=sd*0.55;
-    var palm=ball(gloveG,0,0.022,-0.014,0.062,0.044,0.066,glove);
+    gloveG.scale.setScalar(0.80);
+    var palm=ball(gloveG,0,0.022,-0.014,0.052,0.038,0.056,glove);
     palm.rotation.x=-0.35;
-    var knuckle=ball(gloveG,0,0.052,0.012,0.052,0.020,0.038,std(accent,0.65));
+    var knuckle=ball(gloveG,0,0.048,0.012,0.044,0.016,0.032,glove);
     knuckle.castShadow=false;
     for(var fi=0;fi<4;fi++){
       var fx2=-0.038+fi*0.025;
@@ -3798,13 +3861,13 @@ function buildRider(bike,gender){
       .rotation.x=Math.PI/2.4;
     var hip=V3(sd*hipX,hipY-0.03,hipZ),knee=V3(sd*e.knee[0],e.knee[1],e.knee[2]),
         foot=V3(sd*e.foot[0],e.foot[1],e.foot[2]);
-    limbSeg(limbs,hip,knee,female?0.090:0.100,female?0.062:0.070,denim,true);
+    upperLimbs.push(limbSeg(limbs,hip,knee,female?0.090:0.100,female?0.062:0.070,denim,true));
     limbSeg(limbs,knee,foot,female?0.066:0.074,female?0.040:0.046,denim,true);
     var bootG=buildBoot(limbs,foot.x,foot.y+0.02,foot.z-0.01,bootMat,e.bootTilt||0);
     bootG.userData.baseY=bootG.position.y;bootG.userData.baseRotX=bootG.rotation.x;
     if(sd<0)footL=bootG;else footR=bootG;
   });
-  return {group:g,torso:torso,stripe:torsoObj.stripe,head:head,limbs:limbs,
+  return {group:g,torso:torso,stripe:torsoObj.stripe,head:head,limbs:limbs,upperLimbs:upperLimbs,pelvis:pelvis,
     footL:footL,footR:footR,headBaseRotX:head.rotation.x,torsoBaseScaleY:torso.scale.y};
 }
 /* standing / walking character */
@@ -4132,8 +4195,8 @@ function buildPlayerCar(kind,cfg){
   return {root:root,tilt:tilt,fork:fork,frontWheel:frontWheel,rearWheel:rearWheel,stand:stand,
     lensMat:lensMat,drlMat:drlMat,tailMat:tailMat,flame:addFlame(tilt,V3(0.55,0.32,-lens[kind]/2)),
     headSpot:addHeadSpot(tilt,0.8,lens[kind]/2),consoleCanvas:cons.canvas,consoleTex:cons.tex,
-    displayName:spec.short.toUpperCase(),wheelR:0.35,mirrors:mirrors,shifter:null,isCar:true,
-    driverX:-0.38,carLen:lens[kind],carWid:1.9,eye:[1.25,-0.1,-0.15],eyeX:-0.38,
+    displayName:spec.short.toUpperCase(),consoleKind:kind,wheelR:0.35,mirrors:mirrors,shifter:null,isCar:true,
+    driverX:-0.38,carLen:lens[kind],carWid:1.9,eye:[1.34,-0.38,-0.12],eyeX:-0.38,
     ergo:{hip:[0.72,-0.15],shoulder:[1.28,-0.1],head:[1.52,-0.03],elbow:[0.36,0.9,0.25],knee:[0.2,0.55,0.35],foot:[0.16,0.2,0.55],bootTilt:0},
     gripY:0.92,gripZ:0.42,gripX:0.2,seatY:0.62};
 }
@@ -4156,8 +4219,8 @@ function buildF1Car(cfg){
   return {root:root,tilt:tilt,fork:fork,frontWheel:frontWheel,rearWheel:rearWheel,stand:stand,
     lensMat:lensMat,drlMat:drlMat,tailMat:tailMat,flame:addFlame(tilt,V3(0,0.4,-2.6)),
     headSpot:addHeadSpot(tilt,0.6,2.4),consoleCanvas:cons.canvas,consoleTex:cons.tex,
-    displayName:'F1',wheelR:0.35,mirrors:mirrors,shifter:null,isCar:true,driverX:0,carLen:5.2,carWid:2.0,
-    eye:[1.05,-0.25,0],eyeX:0,
+    displayName:'F1',consoleKind:'f1',wheelR:0.35,mirrors:mirrors,shifter:null,isCar:true,driverX:0,carLen:5.2,carWid:2.0,
+    eye:[1.14,-0.48,-0.05],eyeX:0,
     ergo:{hip:[0.55,-0.35],shoulder:[0.95,-0.3],head:[1.18,-0.25],elbow:[0.3,0.72,0.1],knee:[0.18,0.42,0.45],foot:[0.14,0.18,0.7],bootTilt:0},
     gripY:0.78,gripZ:0.38,gripX:0.18,seatY:0.45};
 }
@@ -4232,7 +4295,7 @@ function owLoad(){
     if(d.daily&&typeof d.daily==='object'&&typeof d.daily.key==='string'&&
        Array.isArray(d.daily.tasks))OW.daily=d.daily;
     var c=bag(d.cfg);
-    CFG.bike=(['p911','sport','adv','bobber','cruiser'].indexOf(c.bike)>=0)?c.bike:'cafe';
+    CFG.bike=(['p911','sport','adv','bobber','cruiser','naked'].indexOf(c.bike)>=0)?c.bike:'cafe';
     if(c.rider==='male'||c.rider==='female')CFG.rider=c.rider;
     var paints=bag(c.paints);
     ['ronin','cafe','h2r','tiger','p911','m8','mercsuv','rolls','f1'].forEach(function(b){
@@ -4297,7 +4360,7 @@ function rebuildBike(){
   CFG.paint=CFG.paints[CFG.bike];
   bikeObj=bikeSpec().f1?buildF1Car(CFG):(bikeSpec().car?buildPlayerCar(CFG.bike,CFG):
     (CFG.bike==='cafe'?buildCafeRacer(CFG):
-    (['sport','adv','bobber','cruiser'].indexOf(CFG.bike)>=0?buildImportedBike(CFG.bike,CFG):
+    (['sport','adv','bobber','cruiser','naked'].indexOf(CFG.bike)>=0?buildImportedBike(CFG.bike,CFG):
     buildCafeRacer(CFG))));
   /* imported models only: no coded bike add-ons */
   riderObj=buildRider(bikeObj,CFG.rider);
@@ -4314,6 +4377,8 @@ function rebuildBike(){
   if(typeof owAttachCat==='function')owAttachCat();
   var cockpit=(state==='bike'&&camMode===0);
   riderObj.torso.visible=riderObj.stripe.visible=riderObj.head.visible=!cockpit;
+    if(riderObj.upperLimbs)riderObj.upperLimbs.forEach(function(m){m.visible=!cockpit;});
+    if(riderObj.pelvis)riderObj.pelvis.visible=!cockpit;
   drawConsole(bikeObj,0,'N',0,engineOn,boost);
 }
 function rebuildCharacter(){
@@ -5446,7 +5511,7 @@ $('btn-again').addEventListener('click',backToGarage);
 function syncSettingsUI(){
   $('set-sound').textContent=soundOn?'On':'Off';
   $('set-cam').textContent=camName();
-  ['cafe','p911','sport','adv','bobber','cruiser'].forEach(function(b){
+  ['cafe','p911','sport','adv','bobber','cruiser','naked'].forEach(function(b){
     var btn=$('set-bike-'+b);
     btn.classList.toggle('sel',CFG.bike===b);
     btn.setAttribute('aria-pressed',CFG.bike===b?'true':'false');
@@ -5632,7 +5697,7 @@ function changeBike(v){
   blip(660,0.05,0.05);
   if(!paused)showToast(bikeSpec().name,'Same road, new machine.',2400);
 }
-['cafe','p911','sport','adv','bobber','cruiser'].forEach(function(b){
+['cafe','p911','sport','adv','bobber','cruiser','naked'].forEach(function(b){
   $('set-bike-'+b).addEventListener('click',function(){ensureAudio();changeBike(b);});
 });
 $('set-time').addEventListener('click',function(){cycleTime();syncSettingsUI();});
@@ -6081,6 +6146,8 @@ function placeBikeVisual(dt){
        arms and legs stay — hands on the grips, boots on the pegs */
     var cockpit=(state==='bike'&&camMode===0);
     riderObj.torso.visible=riderObj.stripe.visible=riderObj.head.visible=!cockpit;
+    if(riderObj.upperLimbs)riderObj.upperLimbs.forEach(function(m){m.visible=!cockpit;});
+    if(riderObj.pelvis)riderObj.pelvis.visible=!cockpit;
     /* alive on the bike: head turns into the corner, chest breathes,
        body shifts with lean, engine buzz through the bars */
     var rt=performance.now()/1000;
@@ -10322,7 +10389,7 @@ function owRenderBoard(){
     OW.weather==='auto'?'Auto':OW.weather==='rain'?'Monsoon':OW.weather==='fog'?'Ghat fog':'Clear',
     '',function(){owCycleWeather();owRenderBoard();});
   owSection(body,'Garage · real 3D models');
-  ['cafe','p911','sport','adv','bobber','cruiser'].forEach(function(b){
+  ['cafe','p911','sport','adv','bobber','cruiser','naked'].forEach(function(b){
     var spec=BIKES[b],current=CFG.bike===b;
     owRow(body,spec.name,current?'You are in/on it right now':(spec.car?'Car — customise paint, wheels, interior in the garage':'In your garage'),
       current?'Current':'Select',current?'owned':'',
@@ -10935,7 +11002,7 @@ function updateCamera(dt,tNow){
     (state==='plane'?clamp(planeSpeed/62,0,1)*10:0));
   /* portrait phones: widen the cockpit so bars and mirrors stay in frame */
   if(state==='bike'&&camMode===0&&camera.aspect<1.15)
-    fovTarget=Math.min(fovTarget+(1.15-camera.aspect)*26,84);
+    fovTarget=Math.min(fovTarget+(1.15-camera.aspect)*22,78);
   if(Math.abs(fovTarget-fovCur)>0.08){
     fovCur=lerp(fovCur,fovTarget,1-Math.exp(-dt*3));
     camera.fov=fovCur;camera.updateProjectionMatrix();
