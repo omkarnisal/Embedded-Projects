@@ -923,7 +923,7 @@ function collidePlane(dt){
 /* one pass over the finished scene: every visible mesh that is not
    ground, sky, water, an effect, or a moving thing becomes a collider
    shaped like itself (oriented box, or a circle for trunks/poles). */
-(function owDestructibleProps(){
+function owDestructibleProps(){
   var spots=[[58,548],[64,544],[88,574],[96,566],[196,634],[228,634],[206,646],
     [30,610],[52,612],[300,610],[318,626],[-224,214],[-248,188],[150,700],[120,716]];
   spots.forEach(function(p,i){
@@ -936,7 +936,7 @@ function collidePlane(dt){
       std(0x3a6a8a,0.6,0.3),p[0],y+0.44,p[1],scene);}
     m.userData.destructible=true;
   });
-})();
+}
 function harvestSolids(){
   var exclude=[];
   function ex(o){if(o)exclude.push(o);}
@@ -11647,6 +11647,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 riderObj.group.visible=!bikeObj.isCar;
+owDestructibleProps();
 harvestSolids();   /* buildings, trees, poles, houses: all solid now */
 drawConsole(bikeObj,0,'N',0,false,1);
 if(isSoftwareGL){
