@@ -3330,7 +3330,7 @@ function buildCafeRacer(cfg){
     lensMat:lensMat,drlMat:drlMat,tailMat:tailMat,
     flame:addFlame(tilt,V3(0.20,0.42,-1.02)),headSpot:addHeadSpot(tilt,0.92,0.85),
     consoleCanvas:cons.speed.canvas,consoleTex:cons.speed.tex,twinDials:cons,consGroup:cons.group,consoleKind:'cafe',displayName:'CAFE GT',wheelR:0.36,mirrors:mirrors,
-    shifter:addShifter(tilt,-0.20,0.34,-0.05),eye:[1.56,-0.60,-0.17],
+    shifter:addShifter(tilt,-0.20,0.34,-0.05),eye:[1.54,-0.88,-0.20],
     ergo:{hip:[0.95,-0.38],shoulder:[1.38,-0.12],head:[1.62,-0.05],
       elbow:[0.38,1.08,0.02],knee:[0.26,0.62,0.02],foot:[0.24,0.36,-0.10],bootTilt:0},
     gripY:1.12,gripZ:0.34,gripX:0.34,seatY:0.92};
@@ -3361,10 +3361,10 @@ function buildImportedBike(key,cfg){
     cruiser:[0,1.02,0.10,0.95,0.13,0.10]}[key]||[0,1.15,0.34,0.55,0.16,0.11];
   var cons2=addConsole(b.tilt,cpos[0],cpos[1],cpos[2],cpos[3],cpos[4],cpos[5]);
   b.consGroup=cons2.group;b.consoleCanvas=cons2.canvas;b.consoleTex=cons2.tex;
-  b.eye=[1.58,-0.62,-0.16];
-  if(key==='sport')b.eye=[1.48,-0.66,-0.14];
-  if(key==='adv')b.eye=[1.72,-0.60,-0.15];
-  if(key==='bobber'||key==='cruiser')b.eye=[1.52,-0.64,-0.15];
+  b.eye=[1.56,-0.88,-0.19];
+  if(key==='sport')b.eye=[1.47,-0.90,-0.17];
+  if(key==='adv')b.eye=[1.70,-0.86,-0.18];
+  if(key==='bobber'||key==='cruiser')b.eye=[1.50,-0.88,-0.18];
   return b;
 }
 function buildRonin(cfg){var b=buildCafeRacer(cfg);b.root.scale.setScalar(1.0);return b;}
@@ -3834,7 +3834,7 @@ function buildRider(bike,gender){
   var g=new THREE.Group();
   var jacketColor=female?0x1a6a76:0x46586a,accent=female?0xe8b84b:0xd96c2a;
   var sleeve=fabricMat(jacketColor),denim=denimMat(0x2e3d55),
-      bootMat=std(0x2a2119,0.78),glove=std(0x241a14,0.85);
+      bootMat=std(0x2a2119,0.78),glove=std(0x8a4b26,0.72);
   var e=bike.ergo;
   var hipY=e.hip[0],hipZ=e.hip[1],shY=e.shoulder[0],shZ=e.shoulder[1];
   var torsoLen=Math.sqrt((shY-hipY)*(shY-hipY)+(shZ-hipZ)*(shZ-hipZ));
@@ -3860,16 +3860,16 @@ function buildRider(bike,gender){
         elbow=V3(sd*e.elbow[0],e.elbow[1],e.elbow[2]),
         hand=V3(sd*bike.gripX,bike.gripY+0.008,bike.gripZ);
     upperLimbs.push(limbSeg(limbs,shoulder,elbow,female?0.058:0.066,female?0.046:0.052,sleeve,true));
-    limbSeg(limbs,elbow,hand,female?0.046:0.052,female?0.034:0.040,sleeve,true);
+    limbSeg(limbs,elbow,hand,female?0.056:0.064,female?0.044:0.050,sleeve,true);
     /* natural hand wrapped on the grip/wheel: palm over the top,
        four fingers curled round the front and under, thumb inside.
        Grip runs along x on a bike; on a car wheel it is near-vertical. */
     var gloveG=new THREE.Group();gloveG.position.copy(hand);limbs.add(gloveG);
     if(bike.isCar)gloveG.rotation.z=sd*0.55;
-    gloveG.scale.setScalar(0.80);
+    gloveG.scale.setScalar(1.30);
     var palm=ball(gloveG,0,0.022,-0.014,0.052,0.038,0.056,glove);
     palm.rotation.x=-0.35;
-    var knuckle=ball(gloveG,0,0.048,0.012,0.044,0.016,0.032,glove);
+    var knuckle=ball(gloveG,0,0.048,0.012,0.044,0.016,0.032,std(accent,0.6));
     knuckle.castShadow=false;
     for(var fi=0;fi<4;fi++){
       var fx2=-0.038+fi*0.025;
@@ -3880,7 +3880,7 @@ function buildRider(bike,gender){
     }
     var thumb=mesh(new THREE.CapsuleGeometry(0.014,0.048,3,8),glove,sd*-0.054,-0.008,0.022,gloveG);
     thumb.rotation.z=sd*1.15;thumb.rotation.x=0.55;thumb.castShadow=false;
-    mesh(new THREE.TorusGeometry(0.042,0.012,8,18),std(accent,0.7),
+    mesh(new THREE.TorusGeometry(0.056,0.020,8,18),std(accent,0.6),
       elbow.x+(hand.x-elbow.x)*0.82,elbow.y+(hand.y-elbow.y)*0.82,elbow.z+(hand.z-elbow.z)*0.82,limbs)
       .rotation.x=Math.PI/2.4;
     var hip=V3(sd*hipX,hipY-0.03,hipZ),knee=V3(sd*e.knee[0],e.knee[1],e.knee[2]),
@@ -4234,7 +4234,7 @@ function buildPlayerCar(kind,cfg){
     lensMat:lensMat,drlMat:drlMat,tailMat:tailMat,flame:addFlame(tilt,V3(0.55,0.32,-lens[kind]/2)),
     headSpot:addHeadSpot(tilt,0.8,lens[kind]/2),consoleCanvas:cons.canvas,consoleTex:cons.tex,
     displayName:spec.short.toUpperCase(),consoleKind:kind,wheelR:0.35,mirrors:mirrors,shifter:null,isCar:true,
-    driverX:-0.38,carLen:lens[kind],carWid:1.9,eye:[1.14,-0.52,-0.12],eyeX:-0.38,
+    driverX:-0.38,carLen:lens[kind],carWid:1.9,eye:[1.16,-0.72,-0.16],eyeX:-0.38,
     ergo:{hip:[0.46,-0.18],shoulder:[0.92,-0.12],head:[1.10,-0.05],elbow:[0.34,0.66,0.18],knee:[0.2,0.42,0.32],foot:[0.16,0.16,0.52],bootTilt:0},
     gripY:0.80,gripZ:0.40,gripX:0.19,seatY:0.40};
 }
@@ -4258,7 +4258,7 @@ function buildF1Car(cfg){
     lensMat:lensMat,drlMat:drlMat,tailMat:tailMat,flame:addFlame(tilt,V3(0,0.4,-2.6)),
     headSpot:addHeadSpot(tilt,0.6,2.4),consoleCanvas:cons.canvas,consoleTex:cons.tex,
     displayName:'F1',consoleKind:'f1',wheelR:0.35,mirrors:mirrors,shifter:null,isCar:true,driverX:0,carLen:5.2,carWid:2.0,
-    eye:[1.14,-0.48,-0.05],eyeX:0,
+    eye:[1.16,-0.66,-0.10],eyeX:0,
     ergo:{hip:[0.55,-0.35],shoulder:[0.95,-0.3],head:[1.18,-0.25],elbow:[0.3,0.72,0.1],knee:[0.18,0.42,0.45],foot:[0.14,0.18,0.7],bootTilt:0},
     gripY:0.78,gripZ:0.38,gripX:0.18,seatY:0.45};
 }
@@ -11040,7 +11040,9 @@ function updateCamera(dt,tNow){
     (state==='plane'?clamp(planeSpeed/62,0,1)*10:0));
   /* portrait phones: widen the cockpit so bars and mirrors stay in frame */
   if(state==='bike'&&camMode===0&&camera.aspect<1.15)
-    fovTarget=Math.min(fovTarget+(1.15-camera.aspect)*22,78);
+    /* guarantee ~52deg horizontal FOV in portrait so BOTH gloved
+       hands on the grips/wheel stay inside the frame on phones */
+    fovTarget=Math.max(fovTarget,Math.min(2*Math.atan(Math.tan(0.454)/camera.aspect)*57.2958,94));
   if(Math.abs(fovTarget-fovCur)>0.08){
     fovCur=lerp(fovCur,fovTarget,1-Math.exp(-dt*3));
     camera.fov=fovCur;camera.updateProjectionMatrix();
