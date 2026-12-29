@@ -2898,16 +2898,16 @@ var PAINTS_TIGER=[
   {name:'Caspian Blue',hex:0x24507e,css:'#24507e'}
 ];
 var PAINTS_CAFE=[
-  {name:'Original',hex:0xffffff,css:'#e8e4da'},
-  {name:'British Green tint',hex:0xb9d2b4,css:'#7fa37a'},
-  {name:'Burgundy tint',hex:0xe0b3b8,css:'#a85a64'},
-  {name:'Midnight tint',hex:0xaebfd8,css:'#5a7296'},
-  {name:'Sand tint',hex:0xf0dcb8,css:'#d9b878'},
+  {name:'British Green',hex:0x4fce6e,css:'#2e9e4f'},
+  {name:'Burgundy',hex:0xf0506e,css:'#c22e4a'},
+  {name:'Midnight Blue',hex:0x4d8dff,css:'#2a5fd0'},
+  {name:'Sunburst Orange',hex:0xff9435,css:'#e8761a'},
+  {name:'Racing Yellow',hex:0xffd23e,css:'#f2b90d'},
   {name:'Mr Clean Chrome',hex:0xffffff,css:'linear-gradient(135deg,#f8fafc,#9aa4ae 45%,#e8edf2 60%,#7c8794)',chrome:true}];
 var PAINTS_911=[
-  {name:'GT Silver',hex:0xb9bec4,css:'#b9bec4'},{name:'Guards Red',hex:0xb01e24,css:'#b01e24'},
-  {name:'Racing Yellow',hex:0xf2c14e,css:'#f2c14e'},{name:'Shark Blue',hex:0x2a5d8a,css:'#2a5d8a'},
-  {name:'Jet Black',hex:0x14161a,css:'#1c1f24'},{name:'British Racing Green',hex:0x1d4a34,css:'#1d4a34'}];
+  {name:'Guards Red',hex:0xff2e35,css:'#e01e28'},{name:'Racing Yellow',hex:0xffc81e,css:'#f2b90d'},
+  {name:'Shark Blue',hex:0x2e8bff,css:'#1a6fd0'},{name:'GT Silver',hex:0xe8ecf0,css:'#c9ced4'},
+  {name:'British Racing Green',hex:0x1fbf6e,css:'#149a52'},{name:'Jet Black',hex:0x3a4048,css:'#1c1f24'}];
 var PAINTS_M8=[
   {name:'Marina Bay Blue',hex:0x1d4e8a,css:'#1d4e8a'},{name:'Frozen Grey',hex:0x6e747c,css:'#6e747c'},
   {name:'Sao Paulo Yellow',hex:0xc8d42a,css:'#c8d42a'},{name:'Black Sapphire',hex:0x14181f,css:'#1c2129'},
@@ -3265,13 +3265,25 @@ function realModelMesh(key,tintHex,rough,metal){
     geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));
     geo.setIndex(new THREE.BufferAttribute(idx,1));
     var img=new Image(),tex=new THREE.Texture(img);
-    tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;
-    img.onload=function(){tex.needsUpdate=true;};
+    tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=8;
+    img.onload=function(){
+      /* baked textures are near-greyscale: boost saturation/contrast
+         so paint and details read as colour, not CAD clay */
+      try{
+        var cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;
+        var cx=cv.getContext('2d');
+        cx.filter='saturate(2.1) contrast(1.14) brightness(1.07)';
+        cx.drawImage(img,0,0);
+        tex.image=cv;
+      }catch(e){}
+      tex.needsUpdate=true;
+    };
     img.src='data:image/jpeg;base64,'+m.tex;
     c=realModelCache[key]={geo:geo,tex:tex};
   }
-  var meshObj=new THREE.Mesh(c.geo,toonMat({
-    map:c.tex,color:tintHex,roughness:rough,metalness:metal}));
+  var meshObj=new THREE.Mesh(c.geo,new THREE.MeshStandardMaterial({
+    map:c.tex,color:tintHex,roughness:rough,metalness:metal,
+    envMapIntensity:1.15}));
   meshObj.castShadow=true;meshObj.receiveShadow=true;
   return meshObj;
 }
@@ -3281,7 +3293,7 @@ function realModelMesh(key,tintHex,rough,metal){
 function buildCafeRacer(cfg){
   var root=new THREE.Group(),tilt=new THREE.Group();root.add(tilt);
   var tint=(PAINTS_CAFE[cfg.paint]||PAINTS_CAFE[0]).hex;
-  var body=realModelMesh('cafe',tint,0.55,0.35);
+  var body=realModelMesh('cafe',tint,0.34,0.4);
   if((PAINTS_CAFE[cfg.paint]||{}).chrome){
     /* Mr Clean chrome edition: polished metal tank/body */
     body.material.metalness=0.95;body.material.roughness=0.12;
@@ -3321,7 +3333,8 @@ function buildImportedBike(key,cfg){
   if(old)b.tilt.remove(old);
   if(b.consGroup)b.tilt.remove(b.consGroup);
   b.twinDials=null;b.consoleKind=key;
-  var body=realModelMesh(key,0xffffff,0.55,0.3);
+  var bikePaint={sport:0x3d8bff,adv:0xff9435,bobber:0x1fd6b0,cruiser:0xe03a6e,naked:0xa6e22e}[key]||0xffffff;
+  var body=realModelMesh(key,bikePaint,0.38,0.35);
   var m=REAL_MODELS[key],sc=1.08;
   body.scale.setScalar(sc);body.position.y=-m.min[1]*sc;
   b.tilt.add(body);b.displayName=BIKES[key].short.toUpperCase();
@@ -3948,7 +3961,8 @@ function buildCharacter(opts){
    open-wheel + futuristic race cars. ~2k tris each, FPS-first. */
 function importedCar(key,tint,targetLen){
   var g=new THREE.Group();
-  var body=realModelMesh(key,tint||0xffffff,0.5,0.15);
+  var tc=new THREE.Color(tint||0xffffff);tc.lerp(new THREE.Color(0xffffff),0.22);
+  var body=realModelMesh(key,tc.getHex(),0.36,0.3);
   var m=REAL_MODELS[key],len=m.max[2]-m.min[2],sc=targetLen/len;
   body.scale.setScalar(sc);body.position.y=-m.min[1]*sc;
   g.add(body);
@@ -3959,7 +3973,7 @@ function buildCar(color,kind){
   var map={hatch:'khatch',sedan:'ksedan',pickup:'kpickup',van:'kvan',suv:'ksuv'};
   return importedCar(map[kind]||'khatch',color,kind==='van'?5.0:4.5);
 }
-var carColors=[0xb3402f,0x2f5d8a,0xe8e4da,0x3c4148,0x7a9e4f,0xd98a3a,0x8a8f96,0x5d4a7a];
+var carColors=[0xff6a5e,0x5ea8ff,0xffd23e,0x5ee08a,0xff9435,0xc07aff,0x3ed6d0,0xff5e9e];
 var traffic=[];
 for(var tci=0;tci<7;tci++){
   var kind=['hatch','sedan','pickup','van'][tci%4];
@@ -4180,8 +4194,7 @@ function buildPlayerCar(kind,cfg){
        GT Silver again double-greys it into melted grey. Silver = white
        (original finish); colour paints are lightened before multiply. */
     var paintCol=new THREE.Color(tint);
-    if(cfg.paint===0)paintCol.set(0xffffff);
-    else paintCol.lerp(new THREE.Color(0xffffff),0.42);
+    paintCol.lerp(new THREE.Color(0xffffff),0.18);
     body=realModelMesh('car',paintCol.getHex(),0.28,0.45);
     body.material.envMapIntensity=1.25;
     body.userData.noOutline=true;   /* 2.5% outline shell on a 4.5m body reads as melted */
