@@ -2091,10 +2091,6 @@ var garageLights=[];
   /* bike pad */
   var pad=mesh(new THREE.CylinderGeometry(2.5,2.5,0.05,36),std(0x33383f,0.85),GARAGE.x,fy+0.16,GARAGE.z,g);
   pad.castShadow=false;
-  var ring=mesh(new THREE.TorusGeometry(2.5,0.035,8,48),
-    toonMat({color:0xffb35c,emissive:0xff9a3c,emissiveIntensity:0.7}),
-    GARAGE.x,fy+0.19,GARAGE.z,g);
-  ring.rotation.x=Math.PI/2;ring.castShadow=false;
   /* gate posts + hedge */
   [-6.4,6.4].forEach(function(dz){
     mesh(new THREE.BoxGeometry(0.5,1.7,0.5),MAT.concrete,2,fy+0.85,GARAGE.z+dz,g);
@@ -2508,58 +2504,8 @@ var campFireLight=null,campFlames=[];
     lampPost(p.x-tan.z*7.4,p.z+tan.x*7.4,p.y);
   }
   roadSign(100,-747,2.4,signTex(['HILL STATION','night camp →'],'#274435','#f2e8d0'),6.6,2.1,134);
-  /* camp ground */
-  var ground=mesh(new THREE.CylinderGeometry(21,21,0.16,36),std(0x5d6b48,1),CAMP.x,CAMP.y+0.02,CAMP.z,scene);
-  ground.castShadow=false;
-  var tentCols=[0xd96c3a,0x2f7d8a,0xe8b84b,0x7a9e4f];
-  [[-11,-6,0.6],[10,-9,-0.5],[-12,7,2.4],[12,6,-2.2],[0,-14,0.1]].forEach(function(tn,i){
-    var g=new THREE.Group();g.position.set(CAMP.x+tn[0],CAMP.y+0.1,CAMP.z+tn[1]);g.rotation.y=tn[2];scene.add(g);
-    var tent=pitchedRoof(3.1,3.6,1.85,std(tentCols[i%4],0.92));
-    tent.rotation.y=Math.PI/2;g.add(tent);
-    var flap=mesh(new THREE.PlaneGeometry(1.15,1.45),std(0x2c2c30,0.95),0,0.78,1.83,g);
-    flap.castShadow=false;
-    mesh(new THREE.BoxGeometry(3.3,0.08,3.8),std(0x4a4a42,1),0,0.04,0,g).castShadow=false;
-  });
-  /* campfire */
-  var fire=new THREE.Group();fire.position.set(CAMP.x,CAMP.y+0.1,CAMP.z);scene.add(fire);
-  for(var si=0;si<9;si++){
-    var a=si/9*Math.PI*2;
-    var stone=mesh(new THREE.DodecahedronGeometry(rand(0.2,0.34),0),MAT.rock,Math.cos(a)*0.95,0.14,Math.sin(a)*0.95,fire);
-    stone.rotation.set(rand(0,3),rand(0,3),rand(0,3));
-  }
-  for(var li2=0;li2<5;li2++){
-    var log=mesh(new THREE.CylinderGeometry(0.07,0.09,1.05,8),std(0x4a3423,1),0,0.16,0,fire);
-    log.rotation.z=Math.PI/2.25;log.rotation.y=li2/5*Math.PI*2;
-  }
-  for(var fi=0;fi<7;fi++){
-    var flame=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,transparent:true,depthWrite:false,
-      color:fi%2?0xff9a3c:0xffc95e,opacity:0.85,blending:THREE.AdditiveBlending}));
-    flame.position.set(rand(-0.22,0.22),0.55+fi*0.09,rand(-0.22,0.22));
-    flame.scale.set(0.85-fi*0.07,1.25-fi*0.1,1);
-    flame.userData.phase=rand(0,9);fire.add(flame);campFlames.push(flame);
-  }
-  campFireLight=new THREE.PointLight(0xff9a4c,60,42,1.9);
-  campFireLight.position.set(CAMP.x,CAMP.y+1.4,CAMP.z);scene.add(campFireLight);
-  smokeSources.push(V3(CAMP.x,CAMP.y+1.6,CAMP.z));
-  /* log benches + picnic table */
-  [[-2.6,0,0.2],[2.6,0,-0.2],[0,2.7,1.65]].forEach(function(b){
-    var bench=mesh(new THREE.CylinderGeometry(0.24,0.24,3.2,10),MAT.wood,CAMP.x+b[0],CAMP.y+0.34,CAMP.z+b[1],scene);
-    bench.rotation.z=Math.PI/2;bench.rotation.y=b[2];
-  });
-  var table=new THREE.Group();table.position.set(CAMP.x+7,CAMP.y+0.1,CAMP.z+11);table.rotation.y=0.5;scene.add(table);
-  mesh(new THREE.BoxGeometry(2.6,0.1,1.2),MAT.wood,0,0.78,0,table);
-  [-0.95,0.95].forEach(function(dx){mesh(new THREE.BoxGeometry(0.12,0.78,1.05),MAT.wood,dx,0.39,0,table);});
-  [-0.85,0.85].forEach(function(dz){mesh(new THREE.BoxGeometry(2.6,0.09,0.34),MAT.wood,0,0.46,dz,table);});
-  /* string lights around the camp */
-  var polePts=[];
-  for(var pi=0;pi<6;pi++){
-    var pa=pi/6*Math.PI*2;
-    var px=CAMP.x+Math.cos(pa)*17,pz=CAMP.z+Math.sin(pa)*17;
-    mesh(new THREE.CylinderGeometry(0.06,0.08,4.6,8),MAT.wood,px,CAMP.y+2.3,pz,scene);
-    polePts.push(V3(px,CAMP.y+4.6,pz));
-  }
-  for(var pj=0;pj<6;pj++)stringLights(polePts[pj],polePts[(pj+1)%6],0.85,11);
-  roadSign(CAMP.x-15,CAMP.z+13,2.75,signTex(['NIGHT CAMP','tents · fire · stars'],'#20262e','#ffcf99'),6.6,2.1,CAMP.y);
+  /* camp clutter removed at Omkar's request: no tents, fire, benches,
+     table, string lights or ground disc blocking the hill road */
 })();
 
 
@@ -2969,10 +2915,7 @@ var STOPS=[
 STOPS.forEach(function(s){
   s.y=heightAt(s.x,s.z);s.done=false;
   var g=new THREE.Group();g.position.set(s.x,s.y,s.z);scene.add(g);
-  var ringMat=toonMat({color:0xffc37a,emissive:0xff9a3c,emissiveIntensity:1.5,roughness:0.4});
-  var ring=mesh(new THREE.TorusGeometry(3.1,0.13,10,44),ringMat,0,3.1,0,g);
-  ring.castShadow=false;ring.userData.noSolid=true;
-  s.group=g;s.ring=ring;
+  s.group=g;s.ring=g; /* stop rings removed; trigger stays invisible */
 });
 
 /* ============================================================ TVS Ronin + rider */
@@ -4039,7 +3982,7 @@ function buildRacerCharacter(opts){
   tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=8;
   img.onload=function(){tex.needsUpdate=true;};
   img.src=m.tex;
-  var mat=new THREE.MeshStandardMaterial({map:tex,roughness:0.82,metalness:0});
+  var mat=new THREE.MeshStandardMaterial({map:tex,roughness:0.82,metalness:0,emissive:0x1c1c1c});
   mat.transparent=false;mat.opacity=1;mat.side=THREE.FrontSide;mat.depthWrite=true;
   var bones=m.bones.map(function(bd,i){
     var bone=new THREE.Bone();bone.name='rb'+i;
@@ -4053,7 +3996,7 @@ function buildRacerCharacter(opts){
   meshObj.updateMatrixWorld(true);
   meshObj.bind(new THREE.Skeleton(bones,ibm));
   var inner=new THREE.Group();inner.add(meshObj);
-  inner.scale.setScalar(1.52); /* 1.22 m model -> ~1.7 m with outer scale */
+  inner.scale.setScalar(1.62); /* 1.22 m model -> ~1.7 m with outer scale */
   var group=new THREE.Group();group.add(inner);
   group.scale.setScalar(opts.gender==='female'?0.89:0.92);
   var mixer=new THREE.AnimationMixer(meshObj),actions={};
@@ -4252,6 +4195,7 @@ function importedCar(key,tint,targetLen,keepTint){
   var body=realModelMesh(key,tc.getHex(),0.42,0.12);
   var m=REAL_MODELS[key],len=m.max[2]-m.min[2],sc=targetLen/len;
   body.scale.setScalar(sc);body.position.y=-m.min[1]*sc;
+  body.frustumCulled=false;body.visible=true;g.visible=true;
   g.add(body);
   var headMat=toonMat({color:0xfff2d8,emissive:0xffe2b0,emissiveIntensity:0.3});
   return {group:g,wheels:[],headMat:headMat};
@@ -4265,11 +4209,14 @@ function buildCar(color,kind){
 var carColors=[0xff6a5e,0x5ea8ff,0xffd23e,0x5ee08a,0xff9435,0xc07aff,0x3ed6d0,0xff5e9e];
 var traffic=[];
 var npcKinds=['hatch','sedan','pickup','van','police','taxi','bus','taxi','sedan'];
-for(var tci=0;tci<9;tci++){
-  var kind=npcKinds[Math.floor(Math.random()*npcKinds.length)];
+for(var tci=0;tci<16;tci++){
+  var kind=npcKinds[tci%npcKinds.length];
   var car=buildCar(0xffffff,kind);
-  scene.add(car.group);
-  traffic.push({car:car,t:0.03+tci*0.105,dir:tci%3===2?-1:1,
+  car.group.visible=true;scene.add(car.group);
+  /* several near the town/garage start, rest spread along the route;
+     far cars recycle near the player in updateWorld */
+  var tt=tci<7?0.012+tci*0.014:0.12+(tci-7)*0.09;
+  traffic.push({car:car,t:tt,dir:tci%3===2?-1:1,recycleT:tci*0.37,
     speed:kind==='bus'?rand(5.5,8):rand(7.5,12.5),nearFlag:false,hitCool:0});
 }
 /* parked cars: town, beach, camp */
@@ -4547,7 +4494,8 @@ var state='garage';            /* garage | foot | bike | plane | done */
 var bikeObj=null,riderObj=null,characterObj=buildCharacter({gender:CFG.rider});
 characterObj.group.visible=false;scene.add(characterObj.group);
 var garageHuman=buildCharacter({gender:CFG.rider});
-garageHuman.group.position.set(GARAGE.x-3.4,GARAGE.floorY+0.17,GARAGE.z+3.2);
+garageHuman.group.position.set(GARAGE.x-2.7,GARAGE.floorY+0.17,GARAGE.z+2.5);
+garageHuman.group.scale.setScalar(1.06);garageHuman.group.visible=true;
 garageHuman.group.rotation.y=2.6;scene.add(garageHuman.group);
 var bikePos=V3(GARAGE.x,GARAGE.floorY+0.17,GARAGE.z);
 var bikeHeading=-Math.PI/2;    /* facing west, out of the garage */
@@ -4715,6 +4663,13 @@ function rebuildCharacter(){
   characterObj.group.rotation.y=playerHeading;
   characterObj.group.visible=wasVisible;
   scene.add(characterObj.group);
+  if(typeof garageHuman!=='undefined'&&garageHuman){
+    scene.remove(garageHuman.group);
+    garageHuman=buildCharacter({gender:CFG.rider});
+    garageHuman.group.position.set(GARAGE.x-2.7,GARAGE.floorY+0.17,GARAGE.z+2.5);
+    garageHuman.group.rotation.y=2.6;garageHuman.group.scale.setScalar(1.06);
+    garageHuman.group.visible=true;scene.add(garageHuman.group);
+  }
   if(typeof planeObj!=='undefined'&&planeObj&&planeObj.pilot){
     var wasPilotVisible=planeObj.pilot.visible;
     planeObj.tilt.remove(planeObj.pilot);
@@ -5871,7 +5826,7 @@ $('btn-reset').addEventListener('click',function(){
     bikePos.set(MOON.x,moonHeight(MOON.x,MOON.z+MOON.r)+0.05,MOON.z+MOON.r);
     bikeHeading=Math.PI/2;bikeSpeed=0;bikeAir=false;
     if(state==='foot'){playerPos.set(MOON.x+2,moonHeight(MOON.x+2,MOON.z+MOON.r),MOON.z+MOON.r);playerHeading=Math.PI/2;}
-    showToast('Back on the lunar track','Follow the cyan rings.',2200);
+    showToast('Back on the lunar track','Follow the checkpoints.',2200);
     return;
   }
   var focus=state==='bike'?bikePos:playerPos;
@@ -6567,6 +6522,7 @@ function placeBikeVisual(dt){
     /* first-person cockpit: hide helmet + torso so they don't block the bars,
        arms and legs stay — hands on the grips, boots on the pegs */
     var cockpit=(state==='bike'&&camMode===0);
+    riderObj.group.visible=!bikeObj.isCar&&(state==='bike'||state==='garage');
     riderObj.torso.visible=riderObj.stripe.visible=riderObj.head.visible=!cockpit;
     if(riderObj.upperLimbs)riderObj.upperLimbs.forEach(function(m){m.visible=!cockpit;});
     if(riderObj.pelvis)riderObj.pelvis.visible=!cockpit;
@@ -6795,44 +6751,7 @@ function moonHeight(x,z){
 }
 var earthPortal={x:28,z:838,y:0},moonPortal={x:0,z:3576,y:0};
 var portalDiscs=[],moonRings=[];
-function makePortal(x,y,z,color){
-  var g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
-  var ringMat=toonMat({color:0x2c343e,emissive:color,emissiveIntensity:1.6,roughness:0.35,metalness:0.6});
-  var ring=mesh(new THREE.TorusGeometry(3.4,0.17,14,56),ringMat,0,3.45,0,g);
-  ring.castShadow=false;ring.userData.noSolid=true;
-  var spiralTex=canvasTex(256,256,function(c,w,h){
-    c.clearRect(0,0,w,h);
-    for(var arm=0;arm<3;arm++){
-      c.strokeStyle='rgba(160,235,255,'+(0.85-arm*0.2)+')';c.lineWidth=13-arm*3;c.lineCap='round';
-      c.beginPath();
-      for(var t=0;t<=1.001;t+=0.04){
-        var a=arm*2.1+t*5.2,rr=8+t*108;
-        var px=128+Math.cos(a)*rr,py=128+Math.sin(a)*rr;
-        if(t===0)c.moveTo(px,py);else c.lineTo(px,py);
-      }
-      c.stroke();
-    }
-    var gr=c.createRadialGradient(128,128,4,128,128,126);
-    gr.addColorStop(0,'rgba(220,250,255,.95)');gr.addColorStop(0.35,'rgba(110,210,255,.45)');
-    gr.addColorStop(1,'rgba(60,140,255,0)');
-    c.fillStyle=gr;c.beginPath();c.arc(128,128,126,0,7);c.fill();
-  });
-  var disc=new THREE.Mesh(new THREE.CircleGeometry(3.28,44),
-    new THREE.MeshBasicMaterial({map:spiralTex,transparent:true,opacity:0.92,
-      side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
-  disc.position.y=3.45;g.add(disc);portalDiscs.push(disc);
-  [-3.1,3.1].forEach(function(px){
-    mesh(new THREE.BoxGeometry(0.42,1.5,0.42),MAT.darkMetal,px,0.75,0,g);
-    mesh(new THREE.SphereGeometry(0.14,12,10),
-      toonMat({color:0xdff6ff,emissive:color,emissiveIntensity:2.4}),px,1.62,0,g)
-      .castShadow=false;
-  });
-  var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:color,transparent:true,
-    opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending}));
-  glow.scale.set(11,11,1);glow.position.y=3.45;g.add(glow);
-  var pl=new THREE.PointLight(color,90,34,1.8);pl.position.y=3.4;g.add(pl);portalLights.push(pl);
-  return g;
-}
+function makePortal(x,y,z,color){var g=new THREE.Group();g.position.set(x,y,z);scene.add(g);return g;} /* portal ring/disc removed; teleport trigger stays */
 (function buildMoon(){
   /* --- Earth-side portal, south end of town --- */
   earthPortal.y=heightAt(earthPortal.x,earthPortal.z);
@@ -6908,14 +6827,7 @@ function makePortal(x,y,z,color){
   [0,-Math.PI/2,Math.PI,Math.PI/2].forEach(function(ca){
     var cx=MOON.x+Math.cos(ca)*MOON.r,cz=MOON.z+Math.sin(ca)*MOON.r,cy=moonHeight(cx,cz);
     var mat=toonMat({color:0x22303c,emissive:0x3ec8e8,emissiveIntensity:1.8,roughness:0.4});
-    var ring=mesh(new THREE.TorusGeometry(4.3,0.15,12,48),mat,cx,cy+4.4,cz,scene);
-    ring.userData.noSolid=true;
-    var tx=-Math.sin(ca),tz=Math.cos(ca);
-    ring.rotation.y=Math.atan2(tx,tz);ring.castShadow=false;
-    [-4.1,4.1].forEach(function(off){
-      var px=cx+Math.cos(ca)*off,pz=cz+Math.sin(ca)*off;
-      mesh(new THREE.CylinderGeometry(0.06,0.08,1.4,8),postMat,px,moonHeight(px,pz)+0.7,pz,scene);
-    });
+    var ring=new THREE.Group();ring.position.set(cx,cy,cz);scene.add(ring); /* checkpoint ring removed */
     moonRings.push({x:cx,z:cz,y:cy,mat:mat,ring:ring});
   });
   /* return portal just south of the spawn */
@@ -6997,7 +6909,7 @@ function goMoon(){
     playerPos.set(sx-2.2,moonHeight(sx-2.2,sz),sz);playerHeading=Math.PI/2;playerPitch=0;
   }
   chime();setTimeout(chime,420);
-  showToast('The Moon','Low gravity — crests will launch you. Follow the cyan rings for a lap; the orange portal behind you goes home. And look north… 💗',7000);
+  showToast('The Moon','Low gravity — crests will launch you. Follow the checkpoints for a lap; the portal point behind you goes home. And look north… 💗',7000);
   if(typeof owEvent==='function')owEvent('moonVisit',1);
 }
 function goEarth(){
@@ -7016,6 +6928,19 @@ function goEarth(){
 function updateWorld(dt,tNow){
   collisionCool=Math.max(0,collisionCool-dt);
   traffic.forEach(function(tr){
+    tr.car.group.visible=!onMoon;
+    tr.recycleT=(tr.recycleT||0)-dt;
+    if(tr.recycleT<=0&&(state==='bike'||state==='foot')){
+      tr.recycleT=2.5;
+      var fp=state==='bike'?bikePos:playerPos;
+      var gp0=tr.car.group.position;
+      var ddx=gp0.x-fp.x,ddz=gp0.z-fp.z;
+      if(ddx*ddx+ddz*ddz>280*280){
+        var pt=nearestRoad(fp.x,fp.z).t;
+        var off=(90+Math.random()*90)/roadLen*(Math.random()<0.5?-1:1);
+        tr.t=clamp(pt+off,0.004,0.996);
+      }
+    }
     tr.t+=tr.dir*tr.speed/roadLen*dt;
     if(tr.t>1)tr.t-=1;if(tr.t<0)tr.t+=1;
     var p=roadCurve.getPointAt(tr.t),tan=roadCurve.getTangentAt(tr.t);
@@ -7122,8 +7047,6 @@ function updateWorld(dt,tNow){
   });
   STOPS.forEach(function(s){
     if(s.done)return;
-    s.ring.rotation.y=tNow*0.9;
-    s.ring.position.y=3.1+Math.sin(tNow*1.7+s.x)*0.22;
     var focus=state==='bike'?bikePos:playerPos;
     var dx=focus.x-s.x,dz=focus.z-s.z;
     if((state==='bike'||state==='foot')&&dx*dx+dz*dz<52){
@@ -7188,7 +7111,7 @@ function updateWorld(dt,tNow){
           }else{
             moonRings[moonRingIdx].mat.emissive.set(0x3ec8e8);
             moonRings[moonRingIdx].mat.emissiveIntensity=2.4;
-            showToast('Ring '+moonRingIdx+' of 4','Keep following the cyan rings. Boost refilled.',2600);
+            showToast('Checkpoint '+moonRingIdx+' of 4','Keep following the checkpoints. Boost refilled.',2600);
           }
         }
       }
@@ -7692,7 +7615,7 @@ function updateHUD(surf){
     var tdx=target.x-focus.x,tdz=target.z-focus.z;
     var tdist=Math.sqrt(tdx*tdx+tdz*tdz);
     setText(hudEl('next-name'),moonRingIdx<moonRings.length?
-      'Moon ring '+(moonRingIdx+1)+' of 4':'Portal back to Earth');
+      'Moon checkpoint '+(moonRingIdx+1)+' of 4':'Portal back to Earth');
     setText(hudEl('next-dist'),Math.round(tdist)+' m · low gravity'+(moonLaps?' · laps '+moonLaps:''));
     var trel=Math.atan2(tdx,tdz)-heading;
     hudEl('nav-arrow').style.transform='rotate('+(-90-trel*180/Math.PI)+'deg)';
@@ -8371,17 +8294,17 @@ var OW_MISSIONS=[
   {id:'photo',name:'📸 Photo spots',reward:'50c each',
    desc:'Six spots, one camera (V). Deck, lake, lighthouse, ghat, snow — and one very big banner on the Moon.'},
   {id:'moon',name:'🌙 Moon lap',reward:'120c',
-   desc:'Portal at the south end of town, one full lap of the cyan rings in low gravity.'},
+   desc:'Portal at the south end of town, one full lap of the checkpoints in low gravity.'},
   {id:'snow',name:'❄️ Snow Point delivery',reward:'340c + time bonus',heavy:true,
    desc:'Collect the hot flask + supplies at the tapri, drop Tenzin\'s share at Night Camp, then climb the wide snow road to the Snow Point cabin. Reward: Billi\'s red scarf.'},
   {id:'moonrace',name:'🌙 Moon lap race',reward:'300c + time bonus',heavy:true,
-   desc:'Through the portal, then one full lap of the cyan rings against the clock — beat 2:30 for the full purse. Reward: Billi\'s moon bow.'},
+   desc:'Through the portal, then one full lap of the checkpoints against the clock — beat 2:30 for the full purse. Reward: Billi\'s moon bow.'},
   {id:'flight',name:'✈️ Sunday flight check',reward:'320c + time bonus',heavy:true,
    desc:'Ride to the airport apron, take the plane up, fly over Khadakwasla Lake and Lighthouse Point, then land back on the apron. Reward: Billi\'s pilot goggles.'},
   {id:'party',name:'🏖️ Beach house party setup',reward:'300c + time bonus',heavy:true,
    desc:'Party supplies run: chai from the tapri, flowers + fish at the lake jetty, snacks from Rosa at the Beach Shack, then set it all up on your beach-house deck. Reward: Billi\'s flower garland.'},
   {id:'ghatnight',name:'🌌 Ghat night run',reward:'320c + time bonus',heavy:true,
-   desc:'The sky goes full night. Start at the Ghat Viewpoint ring, through Waterfall Point and every hairpin to the Night Camp fire. Reflectors and edge lines will guide you. Reward: Billi\'s headlamp collar.'}
+   desc:'The sky goes full night. Start at Ghat Viewpoint, through Waterfall Point and every hairpin to the Night Camp fire. Reflectors and edge lines will guide you. Reward: Billi\'s headlamp collar.'}
 ];
 /* heavy tasks: multi-stop chains on the same beacon/objective system.
    timedFrom = leg index where the bonus clock starts (so riding to the
@@ -8582,7 +8505,7 @@ function owNPC(x,z,ry,opts,role){
   var restNpc=owNPC(147.5,660.5,0,{bare:true,gender:'female',jacket:0xb35a1e,
     pants:0x3a3a3a,skin:0x9a6a4a},'restaurant');restNpc.name='Priya';
   /* extra chai stalls: beach + camp */
-  [[-232,214],[160,-782]].forEach(function(sp){
+  [[-232,214]].forEach(function(sp){
     var sy=groundYAt(sp[0],sp[1]),sg=new THREE.Group();
     sg.position.set(sp[0],sy,sp[1]);scene.add(sg);
     mesh(rbox(3.6,1.0,1.0,0.04),std(0x7a4a24,0.9),0,0.5,0,sg);
@@ -8664,24 +8587,14 @@ var owRickshaws=[];
 
 /* ---------- objective beacon + photo spot markers ---------- */
 var owBeacon=new THREE.Group();
-(function owBeaconBuild(){
-  var ringMat=toonMat({color:0x8fe3ff,emissive:0x3ec8e8,
-    emissiveIntensity:2.0,roughness:0.4});
-  var ring=mesh(new THREE.TorusGeometry(3.4,0.14,10,44),ringMat,0,3.4,0,owBeacon);
-  ring.castShadow=false;owBeacon.userData.noSolid=true;
-  owBeacon.visible=false;
-  scene.add(owBeacon);
-})();
+(function owBeaconBuild(){owBeacon.visible=false;scene.add(owBeacon);})(); /* objective ring removed */
 OW_PHOTO_SPOTS.forEach(function(s){
   var g=new THREE.Group();
   var y=s.moon?moonHeight(s.x,s.z):heightAt(s.x,s.z);
   g.position.set(s.x,y,s.z);g.userData.noSolid=true;
   var mat=toonMat({color:0xffc4d8,emissive:0xe91e63,
     emissiveIntensity:1.7,roughness:0.4});
-  var ring=mesh(new THREE.TorusGeometry(1.5,0.09,10,36),mat,0,2.2,0,g);
-  ring.castShadow=false;
-  var dot=mesh(new THREE.SphereGeometry(0.22,12,10),mat,0,2.2,0,g);
-  dot.castShadow=false;
+  var ring=g; /* photo spot ring/dot removed */
   scene.add(g);
   s.group=g;s.ring=ring;s.mat=mat;
 });
@@ -9255,7 +9168,7 @@ var owFish=[],owSplashes=[];
       sx:0,sz:0});
   }
   for(var j=0;j<22;j++){
-    var ring=new THREE.Mesh(new THREE.RingGeometry(0.32,0.42,22),
+    var ring=new THREE.Mesh(new THREE.CircleGeometry(0.42,22),
       new THREE.MeshBasicMaterial({color:0xeaf6ff,transparent:true,opacity:0,
         depthWrite:false,side:THREE.DoubleSide}));
     ring.rotation.x=-Math.PI/2;ring.position.y=0.42;ring.visible=false;
@@ -9416,7 +9329,7 @@ var OW_TALK={
         {label:'Know any good photo spots?',
          reply:'Six of them! Beach-house deck, the lake, lighthouse, ghat viewpoint, Snow Point… and something big on the Moon. Press V for photo mode, 📷 marks them on the big map (M).'},
         {label:'What is this Moon portal talk?',
-         reply:'South end of town, glowing ring. Ride through, low gravity, cyan rings. And look north when you get there — someone wrote something huge. 💗'},
+         reply:'South end of town, portal point. Ride through, low gravity, follow the checkpoints. And look north when you get there — someone wrote something huge. 💗'},
         {label:OW.cat?'She likes you, I think':'I want a cat like that…',
          reply:OW.cat?'Billi! She chose you, clearly. Backpack cat is the best co-rider.'
            :'Rosa aunty at the Beach Shack has one — Billi. Ask her nicely, she might let Billi ride with you.'}];
@@ -9715,13 +9628,11 @@ var OW_SEATS=[
   {name:'pier bench',x:-369,z:520,ry:-Math.PI/2,moon:false},
   {name:'lake jetty bench',x:184,z:479,ry:Math.PI/2,moon:false},
   {name:'lighthouse bench',x:-287,z:-141,ry:-Math.PI/2,moon:false},
-  {name:'camp-fire bench',x:161.5,z:-789.5,ry:2.36,moon:false},
   {name:'Snow Point bench',x:59,z:-999,ry:Math.PI,moon:false},
   {name:'tapri bench',x:35.5,z:589.5,ry:Math.PI,moon:false},
   {name:'beer shoppe bench',x:212,z:633.5,ry:0,moon:false},
   {name:'restaurant bench',x:150,z:663.5,ry:0,moon:false},
   {name:'beach chai bench',x:-232,z:217.5,ry:0,moon:false},
-  {name:'camp chai bench',x:160,z:-778.5,ry:0,moon:false},
   {name:'banner bench',x:0,z:3332,ry:Math.PI,moon:true}
 ];
 (function owBenches(){
@@ -10071,80 +9982,13 @@ function owInRace(x,z){
     head.castShadow=false;
   });
   /* checkpoint rings */
-  OW_RACE.rings=OW_RACE_CPS.map(function(cp){
-    var ring=mesh(new THREE.TorusGeometry(5.2,0.16,10,40),
-      toonMat({color:0x22303c,emissive:0xf2c14e,emissiveIntensity:1.4}),
-      cp[0],gy+4.6,cp[1],scene);
-    ring.rotation.y=Math.atan2(cp[0]-cx,cp[1]-cz)+Math.PI/2;
-    ring.castShadow=false;ring.userData.noSolid=true;
-    return ring;
-  });
+  OW_RACE.rings=OW_RACE_CPS.map(function(cp){return new THREE.Group();}); /* checkpoint rings removed */
   /* portals: by the airport + return at the track.
      The airport one sits OUTSIDE the fence, southwest of the apron, so it
      gets a tall beacon pillar, checkered flags, a big double-sided sign,
      signposts at the gate/access road and orange ground markers leading
      to it — visible from the apron, impossible to walk past. */
-  function racePortal(x,z,y,label,sub,beacon){
-    var g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
-    var ring=mesh(new THREE.TorusGeometry(3.4,0.22,12,44),
-      toonMat({color:0x2a1408,emissive:0xff7a2a,emissiveIntensity:2.2}),
-      0,3.6,0,g);
-    ring.castShadow=false;ring.userData.noSolid=true;
-    var disc=mesh(new THREE.CircleGeometry(3.25,36),
-      new THREE.MeshBasicMaterial({color:0xff9a4c,transparent:true,opacity:0.30,
-        side:THREE.DoubleSide,depthWrite:false}),0,3.6,0,g);
-    disc.castShadow=false;disc.userData.noSolid=true;
-    [-3.4,3.4].forEach(function(px){
-      mesh(new THREE.CylinderGeometry(0.16,0.2,3.8,10),MAT.darkMetal,px,1.9,0,g);});
-    /* big sign, readable from both sides (not mirrored) */
-    var signMat=toonMat({
-      map:signTex(sub?[label,sub]:[label],'#2a1408','#ffe3bd'),roughness:0.65});
-    var sw=beacon?10.5:6.8,sh=beacon?2.4:1.25;
-    [-1,1].forEach(function(sd){
-      var sign=mesh(new THREE.PlaneGeometry(sw,sh),signMat,0,beacon?8.4:7.6,0.06*sd,g);
-      if(sd<0)sign.rotation.y=Math.PI;
-      sign.castShadow=false;sign.userData.noSolid=true;
-    });
-    mesh(new THREE.BoxGeometry(sw+0.3,sh+0.3,0.09),std(0x2a1408,0.7),
-      0,beacon?8.4:7.6,0,g).userData.noSolid=true;
-    if(beacon){
-      [-4.6,4.6].forEach(function(px){
-        mesh(new THREE.CylinderGeometry(0.14,0.18,8.4,10),MAT.darkMetal,px,4.2,0,g);});
-      /* tall orange light pillar — spot it from the apron / town road */
-      var pillar=mesh(new THREE.CylinderGeometry(1.15,2.4,72,20,1,true),
-        new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:0.15,
-          side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),
-        0,40,0,g);
-      pillar.castShadow=false;pillar.userData.noSolid=true;
-      var pillarCore=mesh(new THREE.CylinderGeometry(0.4,0.9,72,14,1,true),
-        new THREE.MeshBasicMaterial({color:0xffb35c,transparent:true,opacity:0.28,
-          side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),
-        0,40,0,g);
-      pillarCore.castShadow=false;pillarCore.userData.noSolid=true;
-      /* glowing ground ring */
-      var gring=mesh(new THREE.RingGeometry(4.4,5.6,40),
-        new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:0.75,
-          side:THREE.DoubleSide,depthWrite:false}),0,0.09,0,g);
-      gring.rotation.x=-Math.PI/2;gring.castShadow=false;gring.userData.noSolid=true;
-      /* checkered flags flanking the portal */
-      var checkerTex=canvasTex(128,80,function(c,w,h){
-        for(var fy=0;fy<5;fy++)for(var fx=0;fx<8;fx++){
-          c.fillStyle=(fx+fy)%2?'#14161a':'#f4f1ea';
-          c.fillRect(fx*w/8,fy*h/5,w/8,h/5);
-        }
-      });
-      [-5.8,5.8].forEach(function(px){
-        mesh(new THREE.CylinderGeometry(0.07,0.09,7.2,8),MAT.darkMetal,px,3.6,0,g);
-        var flag=mesh(new THREE.PlaneGeometry(2.5,1.55),
-          toonMat({map:checkerTex,roughness:0.8,side:THREE.DoubleSide}),
-          px+(px<0?-1.28:1.28),6.35,0,g);
-        flag.castShadow=false;flag.userData.noSolid=true;
-      });
-    }
-    var lamp=new THREE.PointLight(0xff8a3c,40,30,1.8);
-    lamp.position.set(0,3.6,0);g.add(lamp);
-    return g;
-  }
+  function racePortal(x,z,y,label,sub,beacon){var g=new THREE.Group();g.position.set(x,y,z);scene.add(g);return g;} /* portal ring/sign/pillar/flags removed; teleport stays */
   racePortal(OW_RACE.portalX,OW_RACE.portalZ,heightAt(OW_RACE.portalX,OW_RACE.portalZ),
     'F1 RACE PORTAL','🏎 ride through · F1 only',true);
   racePortal(OW_RACE.retX,OW_RACE.retZ,gy,'✈ BACK TO AIRPORT');
@@ -10156,13 +10000,6 @@ function owInRace(x,z){
   roadSign(269,707,Math.PI/2,
     signTex(['← F1 RACE PORTAL','out the gate · turn left'],'#2a1408','#ffe3bd'),
     8.6,2.4,heightAt(269,707));
-  [[274,688],[266,688],[258,692],[256,700],[256,708],[256,716]].forEach(function(mp){
-    var dot=mesh(new THREE.CircleGeometry(1.05,20),
-      new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:0.85,
-        side:THREE.DoubleSide,depthWrite:false}),
-      mp[0],heightAt(mp[0],mp[1])+0.09,mp[1],scene);
-    dot.rotation.x=-Math.PI/2;dot.castShadow=false;dot.userData.noSolid=true;
-  });
 })();
 function owRaceTeleport(toTrack){
   OW.portalCoolRace=performance.now()+3500;
@@ -10170,7 +10007,7 @@ function owRaceTeleport(toTrack){
     if(!bikeSpec().f1){OW.prevVehicle=CFG.bike;}
     bikePos.set(0,OW_RACE.y+0.05,2532);bikeHeading=Math.PI;bikeSpeed=0;
     playerPos.set(2.5,OW_RACE.y,2532);playerHeading=Math.PI;
-    showToast('🏎 Race track','F1 cars only here. G at the pit lane / start line: pick your team, free mode or live race with friends. Orange portal goes back to the airport.',7000);
+    showToast('🏎 Race track','F1 cars only here. G at the pit lane / start line: pick your team, free mode or live race with friends. Portal point goes back to the airport.',7000);
   }else{
     if(bikeSpec().f1&&OW.prevVehicle&&BIKES[OW.prevVehicle]){
       CFG.bike=OW.prevVehicle;rebuildBike();renderCustomUI();syncSettingsUI();
@@ -10389,12 +10226,12 @@ function owStartMission(id){
   }else if(id==='moon'){
     owSetObjective({id:'moon',stage:'portal',title:'🌙 Moon lap',
       sub:'Through the portal, south end of town',x:earthPortal.x,z:earthPortal.z,r:8});
-    showToast('Moon lap','Portal is south of town. One lap of the cyan rings up there pays 120 coins.',5200);
+    showToast('Moon lap','Portal is south of town. One lap of the checkpoints up there pays 120 coins.',5200);
   }else if(id==='moonrace'){
     owSetObjective({id:'moonrace',stage:'portal',title:'🌙 Moon lap race',
       sub:'Through the portal, south end of town — clock starts on the Moon',
       x:earthPortal.x,z:earthPortal.z,r:8});
-    showToast('Moon lap race','Portal south of town, then one full lap of the cyan rings. Beat 2:30 for the full purse + Billi\'s moon bow.',6000);
+    showToast('Moon lap race','Portal south of town, then one full lap of the checkpoints. Beat 2:30 for the full purse + Billi\'s moon bow.',6000);
   }else if(OW_CHAINS[id]){
     owStartChain(id);
   }
@@ -10424,10 +10261,10 @@ function owObjectiveArrive(o){
     /* goMoon fires from the portal itself; objective clears in owTick */
   }else if(o.id==='moonrace'&&o.stage==='portal'){
     owSetObjective({id:'moonrace',stage:'lap',title:'🌙 Moon lap race',
-      sub:'One full lap of the cyan rings — beat 2:30',
+      sub:'One full lap of the checkpoints — beat 2:30',
       x:moonPortal.x,z:moonPortal.z,r:10,moon:true,manual:true,
       limit:150,timer:150,elapsed:0});
-    showToast('Race clock starts on the Moon','Through the portal — follow the cyan rings, one full lap.',4800);
+    showToast('Race clock starts on the Moon','Through the portal — follow the checkpoints, one full lap.',4800);
   }else if(o.stage==='chain'){
     var def=OW_CHAINS[o.id],leg=def.legs[o.leg];
     if(o.leg>=def.legs.length-1){
@@ -11105,7 +10942,7 @@ function owRenderBoard(){
   if(!atMoonStalls){
     owRow(body,'🔒 Moon Chai Stall + Souvenirs',
       onMoon?'Ride/walk to the stalls south of the banner (inside the ring) to buy.':
-      'Through the Moon portal, south end of town — stalls inside the ring, south of the banner.',
+      'Through the Moon portal, south end of town — stalls south of the banner.',
       null,'',null);
   }else{
     owRow(body,'☕ Moon chai','Cutting chai, low gravity, extra adrak. Boost refilled.','Buy · 15c','',function(){
@@ -11275,8 +11112,10 @@ var owSkisInit=false,owHugSeen=0,owRaceSeen=0,owRaceLapSeen=0;
 function owTick(dt,tNow){
   owDrunkTick();
   if(typeof tickDoors==='function')tickDoors();
-  if(typeof garageHuman!=='undefined'&&garageHuman&&state==='garage')
-    animateWalk(garageHuman,tNow*1.6,0);   /* solid blocky figure idling by the vehicle */
+  if(typeof garageHuman!=='undefined'&&garageHuman&&state==='garage'){
+    garageHuman.group.visible=true;
+    animateWalk(garageHuman,tNow*1.6,0);   /* human idling beside the vehicle */
+  }
   if(typeof tickDebris==='function')tickDebris(0.016);
   if(!owSkisInit){owSkisInit=true;owAttachSkis();}
   owRaceTick(dt);
@@ -11370,8 +11209,6 @@ function owTick(dt,tNow){
     }
     s.group.visible=show;
     if(show){
-      s.ring.rotation.y=tNow*1.1;
-      s.ring.position.y=2.2+Math.sin(tNow*1.8+s.x)*0.18;
     }
   });
   /* objective progress */
@@ -11383,7 +11220,7 @@ function owTick(dt,tNow){
     }
     if(o.id==='moon'&&onMoon){
       owClearObjective();
-      showToast('You are on the Moon','Follow the cyan rings — a full lap pays 120 coins. Banner is north. 💗',5600);
+      showToast('You are on the Moon','Follow the checkpoints — a full lap pays 120 coins. Banner is north. 💗',5600);
       o=null;
     }else if(o.limit){
       o.timer-=dt;
@@ -11760,7 +11597,7 @@ function frame(now){
     }else{
       rpmFrac=0;
     }
-    characterObj.group.visible=!!(OW.sitting||OW.skiing||OW.fallen>0);   /* walking is first person */
+    characterObj.group.visible=!!(OW.sitting||OW.skiing||OW.fallen>0||(OW.photo&&state==='foot'));   /* walking is first person, photo shows the human */
     fpvArms.visible=(state==='foot');
     updateFpvArms(dt);
     placeBikeVisual(dt);
