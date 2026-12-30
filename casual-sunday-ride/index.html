@@ -7336,6 +7336,7 @@ function buildMapBase(moon,W,H,detail){
     label('☕ Camp chai stall',mx(160)-off,mz(-782),ls,'#ffe3a0','right');
     label('Beer shoppe',mx(OW_BEER.x)+off,mz(OW_BEER.z),ls,'#b8e6b0','left');
     label('Garage',mx(GARAGE.x)-W*0.078,mz(GARAGE.z)-W*0.036,ls,'#d8ccff');
+    label('🏠 Home',mx(76)+off,mz(593),ls,'#ffe9c4','left');
     label('Hospital',mx(128)+off,mz(818),ls,'#ffb0a0','left');
     /* no static 'Race portal' label here: it sat under the apron/YOU marker.
        drawMap draws a bold pill south of the airport with a leader line. */
@@ -9308,6 +9309,51 @@ var OW_TALK={
        act:function(){owEat('Chakna plate',50,35,'beer shoppe bench');}},
       {label:'Bas baithna hai, hawa khani hai',
        reply:'Bench tumhara hai. G dabake baith jao, koi jaldi nahi.'}];}},
+  home_bed:{
+    title:'🛏 Your bed · home',
+    greet:function(){return 'Ghar. Bed ready hai. So jao, HP full, sar halka, kal phir Sunday.';},
+    options:function(){return [
+      {label:'😴 Sleep (HP full · sober · boost full)',close:true,
+       act:function(){owHomeSleep();}},
+      {label:'Bas letna hai thodi der',reply:'Let jao. Koi alarm nahi, Sunday hai.'}];}},
+  home_kitchen:{
+    title:'🍳 Kitchen · cook at home',
+    greet:function(){return 'Gas on, kadhai ready. Ghar ka khana, sasta aur solid.';},
+    options:function(){return [
+      {label:'🍜 Ghar ki Maggi (20c · +45 HP)',close:true,
+       act:function(){owEat('Ghar ki Maggi',20,45,'home dining');}},
+      {label:'🍳 Anda bhurji + pav (30c · +55 HP)',close:true,
+       act:function(){owEat('Anda bhurji',30,55,'home dining');}},
+      {label:'🍛 Dal chawal (40c · +80 HP)',close:true,
+       act:function(){owEat('Dal chawal',40,80,'home dining');}},
+      {label:'☕ Adrak chai (5c · boost full)',close:true,
+       act:function(){owEat('Adrak chai',5,15,'home dining');boost=1;}}];}},
+  home_order:{
+    title:'🛵 Order food · home delivery',
+    greet:function(){return 'Phone uthaya, app khula. Rider 15 second me gate pe hoga.';},
+    options:function(){return [
+      {label:'🍕 Pizza (180c · +70 HP)',close:true,
+       act:function(){owHomeOrder('Pizza',180,70);}},
+      {label:'🍔 Burger + fries (140c · +55 HP)',close:true,
+       act:function(){owHomeOrder('Burger + fries',140,55);}},
+      {label:'🍛 Chicken biryani (220c · +90 HP)',close:true,
+       act:function(){owHomeOrder('Chicken biryani',220,90);}},
+      {label:'🥟 Momos (100c · +40 HP)',close:true,
+       act:function(){owHomeOrder('Momos',100,40);}}];}},
+  home_fridge:{
+    title:'🧊 Fridge · drinks & beers',
+    greet:function(){return 'Fridge thanda hai. Cold drink, nimbu pani, aur neeche wale khane me beers.';},
+    options:function(){return [
+      {label:'🥤 Cold drink (30c · boost full)',close:true,
+       act:function(){owEat('Cold drink',30,10,'home sofa');boost=1;}},
+      {label:'🍋 Nimbu pani (20c · +15 HP)',close:true,
+       act:function(){owEat('Nimbu pani',20,15,'home sofa');}},
+      {label:'🍺 Budweiser Magnum (120c)',close:true,
+       act:function(){owDrinkBeer('Budweiser Magnum',120,0x8a1f1f,'home sofa');}},
+      {label:'🐘 Elephant beer (90c)',close:true,
+       act:function(){owDrinkBeer('Elephant beer',90,0x2e5d33,'home sofa');}},
+      {label:'🍽 Chakna plate (50c · +35 HP)',close:true,
+       act:function(){owEat('Chakna plate',50,35,'home sofa');}}];}},
   restaurant:{
     title:'Priya · Sunday Restaurant',
     greet:function(){return 'Welcome! Baitho, khana garam hai. HP bhi bhar jayega.';},
@@ -9643,12 +9689,15 @@ var OW_SEATS=[
   {name:'tapri bench',x:35.5,z:589.5,ry:Math.PI,moon:false},
   {name:'beer shoppe bench',x:212,z:633.5,ry:0,moon:false},
   {name:'restaurant bench',x:160,z:659.5,ry:Math.PI,moon:false},
+  {name:'home sofa',x:73.1,z:596.4,ry:0,moon:false,noBench:true},
+  {name:'home dining',x:77.5,z:593.6,ry:Math.PI,moon:false,noBench:true},
   {name:'beach chai bench',x:-232,z:217.5,ry:0,moon:false},
   {name:'banner bench',x:0,z:3332,ry:Math.PI,moon:true}
 ];
 (function owBenches(){
   OW_SEATS.forEach(function(seat){
-    seat.y=seat.moon?moonHeight(seat.x,seat.z):groundYAt(seat.x,seat.z);
+    seat.y=seat.noBench?2.08:(seat.moon?moonHeight(seat.x,seat.z):groundYAt(seat.x,seat.z));
+    if(seat.noBench)return;
     var g=new THREE.Group();g.position.set(seat.x,seat.y,seat.z);g.rotation.y=seat.ry;scene.add(g);
     [-0.75,0.75].forEach(function(px){
       mesh(new THREE.BoxGeometry(0.09,0.46,0.52),MAT.darkMetal,px,0.23,0,g);
@@ -10471,7 +10520,7 @@ function owEat(name,price,hp,seatName){
   showToast('🍽 '+name+' · −'+price+' coins',
     'HP '+before+' → '+Math.round(OW.hp)+'. Pet bhara, Sunday sorted. G/E uthna.',5600);
 }
-function owDrinkBeer(name,price,color){
+function owDrinkBeer(name,price,color,seatName){
   if(OW.drunk&&OW.drunk.beers>=5){
     showToast('Bas, 5 ho gayi','Dada: "Aur nahi. Ghar jao, sober ho, phir aana."',5200);return;
   }
@@ -10482,7 +10531,7 @@ function owDrinkBeer(name,price,color){
   OW.drunk.beers=Math.min(5,OW.drunk.beers+1);
   OW.drunk.until=0; /* no timer: wasted until home */
   owDrunkApply();owSave();
-  var seat=owSeatByName('beer shoppe bench');
+  var seat=owSeatByName(seatName||'beer shoppe bench');
   if(seat&&state==='foot')owSit(seat);
   owStartSip('beer',name,color);
   OW.hp=Math.min(100,OW.hp+20);blip(660,0.18,0.06);
@@ -10492,6 +10541,92 @@ function owDrinkBeer(name,price,color){
     (OW.drunk.beers<5?'G = ek aur beer, ':'Bas, 5 ho gayi. ')+
     'E/W se uthna — peeke tez mat chalana.',6200);
 }
+
+/* ---------- your house near the garage: sleep, cook, order, fridge ---------- */
+var HOME_HOUSE={x:76,z:593};
+(function owBuildHome(){
+  var H=HOME_HOUSE,y=2;
+  house(H.x,H.z,Math.PI,12,10,3.6,0xf2e3c8,MAT.roof,
+    {y:y,porch:true,chimney:true,doorColor:0x2f5d8a});
+  var g=new THREE.Group();scene.add(g);
+  var sign=mesh(new THREE.PlaneGeometry(3.4,0.85),
+    toonMat({map:signTex(['🏠 HOME','sleep · khana · beer'],'#274435','#ffe9c4'),roughness:0.85}),
+    H.x,y+3.05,H.z-5.12,g);
+  sign.rotation.y=Math.PI;sign.castShadow=false;sign.userData.noSolid=true;
+  /* path from garage side to the door */
+  var path=mesh(new THREE.BoxGeometry(2.2,0.06,9),std(0xcbb59a,0.95),H.x,y+0.04,H.z-9.5,g);
+  path.castShadow=false;path.userData.noSolid=true;
+  /* bed (south-west corner) */
+  mesh(rbox(2.3,0.45,1.5,0.08),MAT.wood,71.6,y+0.35,596.6,g);
+  mesh(rbox(2.15,0.28,1.35,0.1),std(0xf2ead8,0.95),71.6,y+0.68,596.6,g);
+  mesh(rbox(1.35,0.16,1.38,0.08),std(0x2f7d8a,0.95),72.0,y+0.86,596.6,g);
+  mesh(rbox(0.55,0.18,0.95,0.08),std(0xffffff,0.95),70.85,y+0.88,596.6,g);
+  mesh(new THREE.BoxGeometry(0.14,1.1,1.5),MAT.wood,70.45,y+0.75,596.6,g);
+  /* kitchen counter + stove + sink (south-east) */
+  mesh(rbox(3.4,0.95,0.85,0.04),std(0xe8e2d4,0.8),79.6,y+0.55,597.3,g);
+  mesh(new THREE.BoxGeometry(3.5,0.08,0.95),std(0x3a3f46,0.5,0.3),79.6,y+1.06,597.3,g);
+  [[78.7,597.15],[79.25,597.45]].forEach(function(q){
+    var ring=mesh(new THREE.CylinderGeometry(0.19,0.19,0.03,18),std(0x1c1f24,0.6),q[0],y+1.12,q[1],g);
+    ring.castShadow=false;});
+  var pot=mesh(new THREE.CylinderGeometry(0.24,0.21,0.24,16),MAT.chrome,78.7,y+1.26,597.15,g);
+  pot.castShadow=false;
+  mesh(new THREE.BoxGeometry(0.8,0.06,0.55),MAT.chrome,80.55,y+1.11,597.3,g).castShadow=false;
+  mesh(rbox(3.2,0.75,0.4,0.03),MAT.wood,79.6,y+2.35,597.55,g);
+  /* fridge with beers (north-east) */
+  mesh(rbox(1.0,1.95,0.95,0.05),std(0xd7dde2,0.4,0.5),80.9,y+1.05,589.6,g);
+  mesh(new THREE.BoxGeometry(0.05,0.55,0.06),MAT.darkMetal,80.38,y+1.45,589.9,g);
+  [[0x8a1f1f,80.55],[0x2e5d33,80.85],[0x8a1f1f,81.15]].forEach(function(q){
+    var b=mesh(new THREE.CylinderGeometry(0.055,0.06,0.3,10),std(q[0],0.35),q[1],y+2.18,589.6,g);
+    b.castShadow=false;});
+  /* dining table + chairs (centre-north) */
+  mesh(new THREE.BoxGeometry(1.9,0.09,1.15),MAT.wood,77.5,y+0.82,592.4,g);
+  [[-0.8,-0.45],[0.8,-0.45],[-0.8,0.45],[0.8,0.45]].forEach(function(q){
+    mesh(new THREE.BoxGeometry(0.08,0.8,0.08),MAT.wood,77.5+q[0],y+0.42,592.4+q[1],g);});
+  mesh(rbox(0.5,0.55,0.5,0.05),std(0x5a7a8a,0.9),77.5,y+0.35,593.6,g);
+  mesh(rbox(0.5,0.55,0.5,0.05),std(0x5a7a8a,0.9),76.3,y+0.35,592.4,g);
+  var plate=mesh(new THREE.CylinderGeometry(0.19,0.14,0.035,18),std(0xffffff,0.5),77.5,y+0.89,592.4,g);
+  plate.castShadow=false;
+  /* TV on the west wall facing the sofa */
+  mesh(rbox(0.09,1.05,1.8,0.03),std(0x14161a,0.5,0.4),70.35,y+1.65,593.2,g);
+  var scr=mesh(new THREE.PlaneGeometry(1.62,0.9),
+    new THREE.MeshBasicMaterial({color:0x1a3a6e}),70.41,y+1.65,593.2,g);
+  scr.rotation.y=Math.PI/2;scr.castShadow=false;scr.userData.noSolid=true;
+})();
+var OW_HOME_SPOTS=[
+  {x:71.6,z:595.0,label:'🛏 Sleep · home · G',role:'home_bed'},
+  {x:79.6,z:596.2,label:'🍳 Cook food · kitchen · G',role:'home_kitchen'},
+  {x:77.5,z:592.4,label:'🛵 Order food · dining · G',role:'home_order'},
+  {x:80.4,z:589.6,label:'🧊 Fridge · drinks & beers · G',role:'home_fridge'}
+];
+function owHomeSleep(){
+  var fade=document.getElementById('sleep-fade');
+  if(!fade){fade=document.createElement('div');fade.id='sleep-fade';
+    fade.style.cssText='position:fixed;inset:0;background:#05070f;opacity:0;'+
+      'pointer-events:none;z-index:40;transition:opacity .7s';
+    document.body.appendChild(fade);}
+  fade.style.opacity='1';blip(440,0.3,0.04);
+  setTimeout(function(){
+    OW.hp=100;boost=1;OW.drunk={beers:0,until:0};owDrunkApply();owSave();
+    fade.style.opacity='0';
+    showToast('☀️ Subah ho gayi','Neend poori, HP full, sar halka. Chai kitchen me, bike garage me. Sunday phir se.',5600);
+    blip(880,0.16,0.05);
+  },1500);
+}
+function owHomeOrder(name,price,hp){
+  if(!owSpend(price)){showToast('Coins kam hai',name+' '+price+'c hai.',4200);return;}
+  showToast('🛵 Order placed · −'+price+' coins',name+' aa raha hai, rider gate pe ~15 second me. Dining pe baith jao.',5200);
+  blip(990,0.14,0.05);
+  setTimeout(function(){
+    var seat=owSeatByName('home dining');
+    if(seat&&state==='foot'&&Math.abs(playerPos.x-HOME_HOUSE.x)<16&&
+       Math.abs(playerPos.z-HOME_HOUSE.z)<16)owSit(seat);
+    owStartSip('chai',name);
+    var before=Math.round(OW.hp);
+    OW.hp=Math.min(100,OW.hp+hp);owSave();blip(740,0.16,0.06);
+    showToast('🍽 '+name+' delivered','Rider: "Sir, Sunday special." HP '+before+' → '+Math.round(OW.hp)+'.',5600);
+  },15000);
+}
+
 function owPetrolPrice(){return Math.ceil((100-OW.fuel)/4);}  /* pump price, full fill */
 function owRescueCost(){return owPetrolPrice()*2;}            /* garage delivery: double */
 function owCallPetrol(){
@@ -10562,6 +10697,9 @@ function owFindInteract(){
   var slow=state==='foot'||Math.abs(bikeSpeed)<3.5;
   if(!slow)return null;
   if(OW.sitting){
+    if(OW.sitting.name==='home sofa')
+      return {label:'🧊 Fridge · ek aur drink/beer ('+((OW.drunk&&OW.drunk.beers)||0)+'/5) · G · E uthna',
+        fn:function(){owOpenDialogue({name:'Home',role:'home_fridge'});}};
     if(OW.sitting.name==='beer shoppe bench'&&OW_BEER_NPC)
       return {label:'🍺 Ek aur beer ('+((OW.drunk&&OW.drunk.beers)||0)+'/5) · G · E uthna',
         fn:function(){owOpenDialogue(OW_BEER_NPC);}};
@@ -10584,6 +10722,12 @@ function owFindInteract(){
     if(hdx*hdx+hdz*hdz<6.5)return {label:'🤗 Hug partner · G',fn:owHugPartner};
   }
   if(state==='foot'){
+    var homeSpot=null,homeD=3.0;
+    OW_HOME_SPOTS.forEach(function(sp){var dd=dist(sp.x,sp.z);
+      if(dd<homeD){homeD=dd;homeSpot=sp;}});
+    if(homeSpot)return {label:homeSpot.label,
+      fn:(function(sp){return function(){
+        owOpenDialogue({name:'Home',role:sp.role});};})(homeSpot)};
     var seat2=null;
     OW_SEATS.forEach(function(seat){if(!seat.moon&&dist(seat.x,seat.z)<2.8)seat2=seat;});
     if(seat2)return {label:'Sit · '+seat2.name+' · G',
