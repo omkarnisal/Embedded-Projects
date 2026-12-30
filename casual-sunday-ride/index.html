@@ -2139,32 +2139,44 @@ var townStreets=[]; /* {x1,z1,x2,z2} for parked cars / peds */
   street(28,566,-120,520,8.4);        /* link toward beach road start */
   var pastel=[0xffe3a3,0xffc4a3,0xb8e6b0,0xffc9d6,0xa8dcf0,0xfff0b8,0xdcc8f5];
   var roofs=[MAT.roof,std(0x5d6e7a,0.85),std(0x74563c,0.9),std(0x8a4a3a,0.9)];
-  var spots=[];
-  for(var i=0;i<26;i++){
-    var sx=[-30,78,178,258][i%4]+rand(-6,6),sz=612+Math.floor(i/4)*30+rand(-5,5);
-    if(Math.abs(sz-648)<17||Math.abs(sz-728)<17)sz+=20;
-    spots.push([sx,sz]);
-  }
-  spots.forEach(function(s,i){
-    var h=house(s[0],s[1],(i%2?Math.PI/2:-Math.PI/2)+rand(-0.05,0.05),
-      rand(7,10),rand(6.5,8.5),rand(3.6,5.2),pastel[i%pastel.length],roofs[i%roofs.length],
+  /* Planned layout, not random scatter:
+     - residential plots in aligned rows facing their street, with setbacks
+       clear of the road grid (x=28/128/228, z=648/728) and of the
+       tapri / pump / restaurant / beer-shoppe plots
+     - one commercial row south of the z=648 street
+     - spawn/garage + tapri stay north, beer shoppe east, pump north-east */
+  var plots=[
+    /* west row, facing main street (east) */
+    [-22,620,Math.PI/2],[-22,688,Math.PI/2],[-22,756,Math.PI/2],
+    /* central-south row, facing north street */
+    [62,756,Math.PI],[94,756,Math.PI],
+    /* east-south row */
+    [162,756,Math.PI],[194,756,Math.PI],[258,756,Math.PI],
+    /* east row, facing x=228 street (west) */
+    [258,620,-Math.PI/2],[258,688,-Math.PI/2],
+    /* central row south of commercial street, facing west street */
+    [78,688,Math.PI/2]
+  ];
+  plots.forEach(function(s,i){
+    var h=house(s[0],s[1],s[2],8.5,7.5,4.4,pastel[i%pastel.length],roofs[i%roofs.length],
       {y:2,porch:i%3===0,chimney:i%4===0,doorColor:[0x6b4a2f,0x2f5d6e,0x8a3a2a][i%3]});
     if(h.userData.chimney)smokeSources.push(h.userData.chimney);
   });
-  /* shops on main street */
-  [['CHAI POINT','#7a3324','#ffe3bd',44,612],['BAKERY','#274435','#f2e8d0',44,692],
-   ['TYRE SHOP','#20262e','#ffcf99',112,668],['GENERAL STORE','#5d4a7a','#f2e8d0',212,688]].forEach(function(s){
-    var shop=house(s[3],s[4],-Math.PI/2,9,7.5,4.2,0xf0e6d2,MAT.roof,{y:2,porch:true});
+  /* commercial row: shops south of z=648 street, all facing north */
+  [['BAKERY','#274435','#f2e8d0',58,670],['TYRE SHOP','#20262e','#ffcf99',98,670],
+   ['GENERAL STORE','#5d4a7a','#f2e8d0',212,688]].forEach(function(s){
+    var east=s[3]>200;
+    var shop=house(s[3],s[4],east?-Math.PI/2:Math.PI,9,7.5,4.2,0xf0e6d2,MAT.roof,{y:2,porch:true});
+    var bx=east?s[3]-3.85:s[3],bz=east?s[4]:s[4]-3.85;
     var board=mesh(new THREE.PlaneGeometry(6.4,1.5),
-      toonMat({map:signTex([s[0]],s[1],s[2]),roughness:0.7}),
-      s[3]-3.85,5.6,s[4],scene);
-    board.rotation.y=-Math.PI/2;board.castShadow=false;
+      toonMat({map:signTex([s[0]],s[1],s[2]),roughness:0.7}),bx,5.6,bz,scene);
+    board.rotation.y=east?-Math.PI/2:Math.PI;board.castShadow=false;
     var awnTex=canvasTex(128,64,function(g,w,h){
       for(var x=0;x<8;x++){g.fillStyle=x%2?'#e8e0d0':s[1];g.fillRect(x*16,0,16,h);}
     },true);
-    var awn=mesh(new THREE.BoxGeometry(2.2,0.07,7.6),
-      toonMat({map:awnTex,roughness:0.9}),s[3]-4.6,3.35,s[4],scene);
-    awn.rotation.z=0.32;
+    var awn=mesh(new THREE.BoxGeometry(east?2.2:7.6,0.07,east?7.6:2.2),
+      toonMat({map:awnTex,roughness:0.9}),east?s[3]-4.6:s[3],3.35,east?s[4]:s[4]-4.6,scene);
+    if(east)awn.rotation.z=0.32;else awn.rotation.x=-0.32;
   });
   for(var li=0;li<6;li++)lampPost(21,600+li*36,2);
   for(var lj=0;lj<4;lj++){lampPost(-20+lj*80,641.5,2);lampPost(-20+lj*80,734.5,2);}
@@ -4220,8 +4232,7 @@ for(var tci=0;tci<16;tci++){
     speed:kind==='bus'?rand(5.5,8):rand(7.5,12.5),nearFlag:false,hitCool:0});
 }
 /* parked cars: town, beach, camp */
-[[36,640,0],[36,706,0],[120,668,Math.PI],[220,640,0],[220,752,Math.PI],[-40,656,Math.PI/2],
- [180,736,-Math.PI/2],[-236,150,0.2],[CAMP.x+14,CAMP.z+13,2.4],[52,548,Math.PI/2]].forEach(function(p,i){
+[[36,706,0],[220,752,Math.PI],[-236,150,0.2],[CAMP.x+14,CAMP.z+13,2.4],[52,548,Math.PI/2]].forEach(function(p,i){
   var pc=buildCar(0xffffff,['hatch','sedan','pickup','van','police','taxi'][Math.floor(Math.random()*6)]);
   var y=p[1]<-700?CAMP.y+0.1:(p[0]<-200?2.5:2.17);
   pc.group.position.set(p[0],y,p[1]);pc.group.rotation.y=p[2];
@@ -7320,7 +7331,7 @@ function buildMapBase(moon,W,H,detail){
     OW_PUMPS.forEach(function(pu){
       label(pu.name+' petrol',mx(pu.x)+off,mz(pu.z),ls,'#ffb0a0','left');});
     label('☕🚬 Chai + sutta tapri',mx(OW_TAPRI.x)-off,mz(OW_TAPRI.z),ls,'#ffe3a0','right');
-    label('🍽 Roadside restaurant',mx(150)+off,mz(652),ls,'#ffd9a0','left');
+    label('🍽 Roadside restaurant',mx(160)+off,mz(670),ls,'#ffd9a0','left');
     label('☕ Beach chai stall',mx(-232)+off,mz(214),ls,'#ffe3a0','left');
     label('☕ Camp chai stall',mx(160)-off,mz(-782),ls,'#ffe3a0','right');
     label('Beer shoppe',mx(OW_BEER.x)+off,mz(OW_BEER.z),ls,'#b8e6b0','left');
@@ -8495,14 +8506,14 @@ function owNPC(x,z,ry,opts,role){
   mesh(new THREE.BoxGeometry(2.6,0.08,0.9),MAT.wood,OW_BEER.x,2.72,OW_BEER.z+14.6,scene);
   stringLights(V3(OW_BEER.x-5,5.6,OW_BEER.z+5),V3(OW_BEER.x+5,5.6,OW_BEER.z+5),0.5,9);
   /* roadside restaurant: enterable house, sit + eat, HP restore */
-  house(150,652,0,11,8,4.2,0xe8d8b8,MAT.roof,{y:2,porch:true,doorColor:0x7a3a1e});
+  house(160,670,Math.PI,11,8,4.2,0xe8d8b8,MAT.roof,{y:2,porch:true,doorColor:0x7a3a1e});
   var restBoard=mesh(new THREE.PlaneGeometry(8.4,1.7),
     toonMat({map:signTex(['🍽 SUNDAY RESTAURANT','thali · maggi · vada pav'],'#5a2e16','#ffe3bd'),roughness:0.7}),
-    150,5.7,656.1,scene);restBoard.castShadow=false;
-  [[144,662],[156,662]].forEach(function(tp){
+    160,5.7,665.9,scene);restBoard.rotation.y=Math.PI;restBoard.castShadow=false;
+  [[154,660],[166,660]].forEach(function(tp){
     mesh(new THREE.CylinderGeometry(0.9,0.9,0.08,18),MAT.wood,tp[0],2.78,tp[1],scene);
     mesh(new THREE.CylinderGeometry(0.07,0.07,0.72,8),MAT.darkMetal,tp[0],2.4,tp[1],scene);});
-  var restNpc=owNPC(147.5,660.5,0,{bare:true,gender:'female',jacket:0xb35a1e,
+  var restNpc=owNPC(157.5,661.5,Math.PI,{bare:true,gender:'female',jacket:0xb35a1e,
     pants:0x3a3a3a,skin:0x9a6a4a},'restaurant');restNpc.name='Priya';
   /* extra chai stalls: beach + camp */
   [[-232,214]].forEach(function(sp){
@@ -9631,7 +9642,7 @@ var OW_SEATS=[
   {name:'Snow Point bench',x:59,z:-999,ry:Math.PI,moon:false},
   {name:'tapri bench',x:35.5,z:589.5,ry:Math.PI,moon:false},
   {name:'beer shoppe bench',x:212,z:633.5,ry:0,moon:false},
-  {name:'restaurant bench',x:150,z:663.5,ry:0,moon:false},
+  {name:'restaurant bench',x:160,z:659.5,ry:Math.PI,moon:false},
   {name:'beach chai bench',x:-232,z:217.5,ry:0,moon:false},
   {name:'banner bench',x:0,z:3332,ry:Math.PI,moon:true}
 ];
