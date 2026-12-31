@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#7a3f21"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Rama's Villa</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -2382,6 +2382,14 @@ function loop(){
 }
 loop();
 })();
+</script>
+<button id="installApp" style="display:none;position:fixed;right:14px;bottom:14px;z-index:99;padding:12px 16px;border-radius:14px;background:#7a3f21;color:#fff;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.35)">📲 Install app</button>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+let deferredPrompt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installApp').style.display='block'});
+document.getElementById('installApp').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installApp').style.display='none'};
+addEventListener('appinstalled',()=>document.getElementById('installApp').style.display='none');
 </script>
 </body>
 </html>

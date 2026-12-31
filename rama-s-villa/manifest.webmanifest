@@ -1,0 +1,19 @@
+{
+  "name": "Rama's Villa",
+  "short_name": "Rama's Villa",
+  "description": "Cozy two-player house game \u2014 decorate, pet the cat, watch TV together.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#9fd8ef",
+  "theme_color": "#7a3f21",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
