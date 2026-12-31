@@ -17,3 +17,5 @@ signal layouts, motor commutation, battery estimation, shop-floor sims.
 | 4 | [can-error-sim](day04-can-error-sim/) | CAN fault confinement: TEC/REC counters, error-active → error-passive → bus-off, 128x11 recovery, live dashboard |
 | 5 | [buck-converter-sim](day05-buck-converter-sim/) | Buck converter: switched model, PI voltage loop, CCM/DCM, ripple, load-step recovery, live dashboard |
 | 6 | [battery-soc-sim](day06-battery-soc-sim/) | Battery SOC estimation (BMS): coulomb counting drift vs OCV vs fused estimator, live dashboard |
+| 7 | [freertos-priority-inversion-sim](day07-freertos-priority-inversion-sim/) | FreeRTOS priority inversion: low task holds mutex, medium task starves the high task, priority inheritance fixes it, live dashboard |
+| 8 | [bike-lean-angle-sim](day08-bike-lean-angle-sim/) | Bike lean angle from a cheap IMU: gyro drift vs accel corner-lie, gated complementary filter, live dashboard |
